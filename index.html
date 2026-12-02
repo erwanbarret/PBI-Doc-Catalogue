@@ -1,132 +1,171 @@
 <!DOCTYPE html>
 <html lang="fr">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catalogue PBI-Doc</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
-/* Layout : une colonne, barre de recherche collante, filtres par brique, fonctions groupées par thème */
+/* VOICE : documentation d'outillage, calme et précise, faite pour copier vite.
+   IDEA : un manuel de référence relié, avec son index à gauche et une fiche par fonction.
+   PICTURE : la fiche elle-même, signature et aperçu du rendu en grand.
+   COLOUR/TYPE : fond blanc, vert canard, une couleur par brique ; Space Grotesk + IBM Plex Sans/Mono.
+   LAYOUT : barre du haut, index collant à gauche (300 px), fiche à droite ; sur mobile, index puis fiche. */
 :root {
-  --bg: #F7F8F6;
-  --surface: #FFFFFF;
-  --fg: #1E2321;
-  --muted: #5E6763;
-  --line: #DDE2DF;
-  --code-bg: #EEF2EF;
-  --accent: #0F7B6C;
-  --accent-soft: #0F7B6C1A;
+  --bg: #F7F8F6; --surface: #FFFFFF; --fg: #1E2321; --muted: #5E6763; --line: #DDE2DF;
+  --code-bg: #EEF2EF; --accent: #0F7B6C; --hover: #0F7B6C12;
   --lib: #0F7B6C; --svg: #7A4FD1; --kpi: #C2571A; --bp: #B4235A; --param: #2D6CC0; --doc: #6B7A2A;
   --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --font-code: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  --top: 56px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #141816; --surface: #1C211F; --fg: #E6EBE8; --muted: #9AA5A0; --line: #2E3532;
-    --code-bg: #232A27; --accent: #3CC2AD; --accent-soft: #3CC2AD22;
+    --code-bg: #232A27; --accent: #3CC2AD; --hover: #3CC2AD1A;
     --lib: #3CC2AD; --svg: #A98BF0; --kpi: #F08A4B; --bp: #EE6A9A; --param: #6FA4EE; --doc: #B5C35A;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #141816; --surface: #1C211F; --fg: #E6EBE8; --muted: #9AA5A0; --line: #2E3532;
-  --code-bg: #232A27; --accent: #3CC2AD; --accent-soft: #3CC2AD22;
+  --code-bg: #232A27; --accent: #3CC2AD; --hover: #3CC2AD1A;
   --lib: #3CC2AD; --svg: #A98BF0; --kpi: #F08A4B; --bp: #EE6A9A; --param: #6FA4EE; --doc: #B5C35A;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
-body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
-.wrap { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
-header h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
-header p { color: var(--muted); margin: 6px 0 0; max-width: 62ch; }
-.stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body); overflow-x: clip; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Barre du haut */
+.top { position: sticky; top: 0; z-index: 20; height: var(--top); display: flex; align-items: center; gap: 16px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top h1 { margin: 0; font: 600 1.15rem var(--font-display); white-space: nowrap; }
+.top h1 a { color: inherit; text-decoration: none; }
+.stats { display: flex; gap: 14px; color: var(--muted); font-size: 0.84rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
 .stats b { color: var(--fg); font-weight: 600; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
-.toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 10px; margin-top: 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.top .gh { margin-left: auto; font-size: 0.84rem; white-space: nowrap; }
+
+/* Grille principale */
+.app { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: calc(100vh - var(--top)); }
+
+/* Index */
+.side { position: sticky; top: var(--top); height: calc(100vh - var(--top)); display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--surface); }
+.side-head { padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
 .search { position: relative; }
-.search input { width: 100%; font: inherit; padding: 10px 12px 10px 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
-.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--muted); fill: none; }
-.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-.chip { flex: none; font: inherit; font-size: 0.82rem; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.search input { width: 100%; font: inherit; font-size: 16px; padding: 9px 36px 9px 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--muted); fill: none; }
+.search kbd { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font: 0.72rem var(--font-code); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 0.78rem; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 30px; }
 .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--muted)); }
-.chip[aria-pressed="true"] { border-color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 14%, var(--surface)); font-weight: 500; }
-.chip:focus-visible, .fn summary:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.theme { margin-top: 28px; }
-.theme-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-.theme-head h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0; }
-.theme-head .brique { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c); font-weight: 600; }
-.theme-head .count { color: var(--muted); font-size: 0.82rem; }
-.theme-head p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.88rem; }
-.list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
-.fn + .fn { border-top: 1px solid var(--line); }
-.fn summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; }
-.fn summary::-webkit-details-marker { display: none; }
-.fn .name { font-family: var(--font-code); font-weight: 500; font-size: 0.9rem; overflow-wrap: anywhere; }
-.fn .name .ns { color: var(--c); }
-.fn .desc { grid-column: 1; color: var(--muted); font-size: 0.86rem; min-width: 0; }
-.fn .chev { grid-row: 1 / span 2; grid-column: 2; width: 18px; height: 18px; stroke: var(--muted); fill: none; transition: transform .15s; }
-.fn[open] .chev { transform: rotate(180deg); }
-.fn .body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-.code { position: relative; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; padding-right: 64px; font-family: var(--font-code); font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
-.copy { position: absolute; top: 6px; right: 6px; font: inherit; font-family: var(--font-body); font-size: 0.74rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
-.params { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 0.86rem; }
-.params code { font-family: var(--font-code); font-size: 0.8rem; color: var(--c); }
-.preview { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: 8px; background: #FFFFFF; color: #252423; overflow-x: auto; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--code-bg); color: var(--muted); }
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
-.sw { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; min-width: 0; }
-.sw span:first-child { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); }
-.sw code { font-family: var(--font-code); font-size: 0.74rem; overflow-wrap: anywhere; }
-.empty { margin-top: 32px; text-align: center; color: var(--muted); }
-footer { margin-top: 40px; color: var(--muted); font-size: 0.82rem; }
-footer a { color: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .fn .chev { transition: none; } }
-.repo { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-.repo > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--font-display); font-weight: 600; }
-.repo > summary::-webkit-details-marker { display: none; }
-.repo[open] .chev { transform: rotate(180deg); }
-.repo .chev { width: 18px; height: 18px; stroke: var(--muted); fill: none; flex: none; }
-.repo > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.files { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.file { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.chip[aria-pressed="true"] { border-color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); font-weight: 500; }
+.nav { flex: 1; overflow-y: auto; padding: 8px 8px 24px; overscroll-behavior: contain; }
+.nav-link { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: 6px; cursor: pointer; text-decoration: none; color: var(--fg); font-size: 0.88rem; }
+.nav-link:hover { background: var(--hover); }
+.nav-link[aria-current="page"] { background: color-mix(in srgb, var(--c, var(--accent)) 14%, transparent); font-weight: 500; }
+.nav-brique { margin: 16px 10px 4px; display: flex; align-items: center; gap: 8px; font: 600 0.92rem var(--font-display); color: var(--c); }
+.nav-brique .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.nav-theme { margin: 10px 10px 2px; font-size: 0.76rem; font-weight: 600; color: var(--muted); }
+.nav-fn { font-family: var(--font-code); font-size: 0.8rem; padding: 5px 10px 5px 12px; border-left: 2px solid transparent; border-radius: 0 6px 6px 0; }
+.nav-fn .ns { color: var(--muted); }
+.nav-fn[aria-current="page"] { border-left-color: var(--c); }
+.nav-empty { padding: 16px 10px; color: var(--muted); font-size: 0.88rem; }
+
+/* Fiche */
+.main { padding: 32px clamp(20px, 4vw, 56px) 64px; }
+.fiche { max-width: 820px; }
+.crumb { font-size: 0.84rem; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.crumb .b { color: var(--c); font-weight: 600; }
+.back { display: none; }
+.fiche h2 { margin: 6px 0 0; font: 500 clamp(1.4rem, 2.6vw, 1.9rem)/1.2 var(--font-code); overflow-wrap: anywhere; }
+.fiche h2 .ns { color: var(--c); }
+.lead { margin: 10px 0 0; font-size: 1.02rem; max-width: 68ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tag { font-size: 0.76rem; padding: 2px 9px; border-radius: 999px; background: var(--code-bg); color: var(--muted); }
+.tag a { color: inherit; }
+.sec { margin-top: 28px; }
+.sec h3 { margin: 0 0 8px; font: 600 0.95rem var(--font-display); }
+.code { position: relative; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; padding-right: 84px; font: 0.86rem/1.6 var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy { position: absolute; top: 7px; right: 7px; font-size: 0.76rem; padding: 4px 10px; min-height: 30px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.copy:hover { border-color: var(--accent); }
+table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.params th { text-align: left; font-size: 0.78rem; font-weight: 600; color: var(--muted); padding: 0 12px 6px 0; border-bottom: 1px solid var(--line); }
+.params td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.params td:first-child { font-family: var(--font-code); font-size: 0.84rem; color: var(--c); white-space: nowrap; }
+.preview { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 20px; border: 1px solid var(--line); border-radius: 10px; background: #FFFFFF; color: #252423; overflow-x: auto; min-height: 72px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.sw { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.sw span { width: 28px; height: 28px; border-radius: 6px; flex: none; }
+.sw code { font: 0.78rem var(--font-code); overflow-wrap: anywhere; }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+.pager a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--fg); background: var(--surface); }
+.pager a:hover { border-color: var(--accent); }
+.pager a.next { text-align: right; grid-column: 2; }
+.pager small { color: var(--muted); font-size: 0.78rem; }
+.pager span { font: 0.84rem var(--font-code); overflow-wrap: anywhere; }
+
+/* Accueil */
+.home h2 { font: 600 clamp(1.6rem, 3vw, 2.2rem)/1.1 var(--font-display); margin: 0; text-wrap: balance; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 24px; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; background: var(--surface); text-align: left; cursor: pointer; }
+.card:hover { border-color: var(--c); }
+.card b { font: 600 1.05rem var(--font-display); }
+.card .n { color: var(--muted); font-size: 0.84rem; }
+.card ul { margin: 4px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.86rem; }
+.files { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.file { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
 .file + .file { border-top: 1px solid var(--line); }
 .file-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
-.file-head a { font-family: var(--font-code); font-size: 0.88rem; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
-.file-head a:hover { text-decoration: underline; }
-.file-meta { color: var(--muted); font-size: 0.84rem; }
-.file ul { margin: 0; padding-left: 18px; font-size: 0.85rem; color: var(--muted); }
-.file ul code { font-family: var(--font-code); font-size: 0.8rem; color: var(--fg); }
+.file-head a { font: 0.88rem var(--font-code); color: var(--fg); overflow-wrap: anywhere; }
+.file-meta { color: var(--muted); font-size: 0.86rem; }
+.file ul { margin: 4px 0 0; padding-left: 18px; font-size: 0.86rem; color: var(--muted); }
+.file ul code { font: 0.8rem var(--font-code); color: var(--fg); }
+.note { margin-top: 40px; color: var(--muted); font-size: 0.82rem; }
+
+/* Mobile : l'index, puis la fiche avec un bouton retour */
+@media (max-width: 800px) {
+  .stats { display: none; }
+  .app { display: block; }
+  .side { position: static; height: auto; border-right: 0; }
+  .nav { overflow: visible; }
+  body.fiche-ouverte .side { display: none; }
+  body:not(.fiche-ouverte) .main { display: none; }
+  .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 8px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; }
+  .main { padding: 16px 16px 48px; }
+  .search kbd { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fiche { animation: entree .18s ease-out; }
+  @keyframes entree { from { opacity: 0; transform: translateY(4px); } }
+}
 </style>
+</head>
+<body>
+<header class="top">
+  <h1><a href="#accueil">Catalogue PBI-Doc</a></h1>
+  <div class="stats" id="stats"></div>
+  <a class="gh" href="https://github.com/erwanbarret/PBI-Doc" target="_blank" rel="noopener">Dépôt GitHub</a>
+</header>
 
-<div class="wrap">
-  <header>
-    <h1>Catalogue PBI-Doc</h1>
-    <p>Tout le contenu de ta boîte à outils, généré automatiquement depuis le dépôt : les fonctions par brique et par thème, et ce que chaque script installe. Touche une fonction pour voir sa signature, ses paramètres, un exemple à copier et un aperçu du rendu.</p>
-    <div class="stats" id="stats"></div>
-  </header>
-
-  <details class="repo" id="repo">
-    <summary><span>Contenu du dépôt</span><svg class="chev" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-    <div class="files" id="files"></div>
-  </details>
-
-  <div class="toolbar">
-    <label class="search">
-      <svg viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Variation, couleur, courbe…" aria-label="Rechercher une fonction" autocomplete="off">
-    </label>
-    <div class="chips" id="chips" role="group" aria-label="Filtrer par brique"></div>
-  </div>
-
-  <main id="out"></main>
-  <p class="empty" id="empty" hidden>Aucune fonction ne correspond à ta recherche.</p>
-
-  <footer>Source : dépôt <a href="https://github.com/erwanbarret/PBI-Doc">erwanbarret/PBI-Doc</a>. Les aperçus sont des rendus d'exemple, avec des valeurs fictives. Page générée par <code>catalogue/generer.py</code> : ne pas modifier les données à la main.</footer>
+<div class="app">
+  <aside class="side" aria-label="Index des fonctions">
+    <div class="side-head">
+      <label class="search">
+        <svg viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Rechercher une fonction…" autocomplete="off" aria-label="Rechercher une fonction">
+        <kbd>/</kbd>
+      </label>
+      <div class="chips" id="chips" role="group" aria-label="Filtrer par brique"></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <main class="main" id="main"></main>
 </div>
 
 <!-- DONNEES:DEBUT -->
@@ -1754,33 +1793,31 @@ footer a { color: var(--accent); }
 <!-- DONNEES:FIN -->
 
 <script>
+{
 const D = JSON.parse(document.getElementById("donnees").textContent);
 const DEPOT = "https://github.com/erwanbarret/PBI-Doc/blob/main/";
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+const norm = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const ancre = (n) => "f-" + n.replace(/\*/g, "tout").replace(/[^A-Za-z0-9]+/g, "-").replace(/-+$/, "");
+const nameHtml = (n) => { const i = n.lastIndexOf("."); return `<span class="ns">${esc(n.slice(0, i + 1))}</span>${esc(n.slice(i + 1))}`; };
+
+// Ordre : briques, puis leurs thèmes, puis les fonctions de chaque thème
+const ORDRE = [];
+const THEMES_PAR_BRIQUE = {};
+for (const k of Object.keys(D.briques)) THEMES_PAR_BRIQUE[k] = D.themes.filter((t) => t.brique === k);
+for (const k of Object.keys(D.briques)) for (const t of THEMES_PAR_BRIQUE[k]) for (const f of D.fonctions.filter((f) => f.t === t.id)) ORDRE.push(f);
+const PAR_ANCRE = Object.fromEntries(ORDRE.map((f) => [ancre(f.n), f]));
+const THEME = Object.fromEntries(D.themes.map((t) => [t.id, t]));
+
 let filtre = "Tous";
+let courant = "accueil";
 
 function initStats() {
   const nbTables = D.fichiers.reduce((a, f) => a + f.tables.length, 0);
   const nbMesures = D.fichiers.reduce((a, f) => a + f.mesures.length, 0);
   $("#stats").innerHTML = `<span><b>${D.total}</b> fonctions</span><span><b>${Object.keys(D.briques).length}</b> briques</span><span><b>${D.fichiers.length}</b> scripts</span>`
-    + (nbTables ? `<span><b>${nbTables}</b> tables</span>` : "") + (nbMesures ? `<span><b>${nbMesures}</b> mesures</span>` : "");
-}
-
-function initFichiers() {
-  $("#files").innerHTML = D.fichiers.map((f) => {
-    const vue = f.format === "TMDL" ? "vue TMDL" : "vue de requête DAX";
-    const br = f.briques.map((k) => D.briques[k] ? D.briques[k].nom : k).join(", ");
-    const tables = f.tables.map((t) => `<li><code>${esc(t.nom)}</code>${t.doc ? " : " + esc(t.doc) : ""}</li>`).join("");
-    const mesures = f.mesures.map((m) => `<li><code>${esc(m.nom)}</code>${m.table ? " (table " + esc(m.table) + ")" : ""}${m.doc ? " : " + esc(m.doc) : ""}</li>`).join("");
-    return `<div class="file">
-      <div class="file-head"><a href="${DEPOT + encodeURI(f.chemin)}" target="_blank" rel="noopener">${esc(f.chemin)}</a><span class="tag">${f.format}</span></div>
-      <div class="file-meta">${f.nbFonctions} fonction${f.nbFonctions > 1 ? "s" : ""}${br ? " · " + esc(br) : ""} · à coller dans la ${vue}</div>
-      ${tables ? `<div class="label">Tables créées</div><ul>${tables}</ul>` : ""}
-      ${mesures ? `<div class="label">Mesures créées</div><ul>${mesures}</ul>` : ""}
-    </div>`;
-  }).join("");
+    + (nbTables ? `<span><b>${nbTables}</b> table${nbTables > 1 ? "s" : ""}</span>` : "") + (nbMesures ? `<span><b>${nbMesures}</b> mesure${nbMesures > 1 ? "s" : ""}</span>` : "");
 }
 
 function initChips() {
@@ -1790,48 +1827,121 @@ function initChips() {
     const b = e.target.closest(".chip"); if (!b) return;
     filtre = b.dataset.k;
     document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x.dataset.k === filtre));
-    render();
+    renderNav();
   });
 }
 
-function nameHtml(n) { const i = n.lastIndexOf("."); return `<span class="ns">${esc(n.slice(0, i + 1))}</span>${esc(n.slice(i + 1))}`; }
-
-function fnHtml(f, c) {
-  const params = f.p.length ? `<div><div class="label">Paramètres</div><div class="params">${f.p.map(([k, v]) => `<code>${esc(k)}</code><span>${esc(v || "—")}</span>`).join("")}</div></div>` : "";
-  const pal = f.palette ? `<div><div class="label">Palette</div><div class="swatches">${f.palette.map(([k, h]) => `<div class="sw"><span style="background:${esc(h)}"></span><code>${esc(k)} ${esc(h)}</code></div>`).join("")}</div></div>` : "";
-  const ap = f.a ? `<div><div class="label">Aperçu</div><div class="preview">${f.a}</div></div>` : "";
-  const tags = [...(f.r ? [`Renvoie : ${f.r}`] : []), ...f.tags, `Fichier : ${f.f}`];
-  return `<details class="fn" style="--c:${c}">
-    <summary><span class="name">${nameHtml(f.n)}</span><span class="desc">${esc(f.d)}</span><svg class="chev" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-    <div class="body">
-      <div><div class="label">Signature</div><div class="code">${esc(f.n + " " + f.s)}</div></div>
-      ${params}${pal}
-      <div><div class="label">Exemple</div><div class="code"><span class="txt">${esc(f.ex)}</span><button class="copy" type="button">Copier</button></div></div>
-      ${ap}
-      <div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-    </div>
-  </details>`;
+function correspond(f, q) {
+  return !q || norm(f.n + " " + f.d + " " + f.ex + " " + f.p.map((p) => p.join(" ")).join(" ")).includes(q);
 }
 
-function render() {
+function renderNav() {
   const q = norm($("#q").value.trim());
+  let html = q ? "" : `<a class="nav-link" href="#accueil" ${courant === "accueil" ? 'aria-current="page"' : ""}>Accueil</a><a class="nav-link" href="#depot" ${courant === "depot" ? 'aria-current="page"' : ""}>Contenu du dépôt</a>`;
   let total = 0;
-  const html = D.themes.filter((t) => filtre === "Tous" || t.brique === filtre).map((t) => {
-    const b = D.briques[t.brique];
-    const fs = D.fonctions.filter((f) => f.t === t.id && (!q || norm(f.n + " " + f.d + " " + f.ex + " " + f.p.map((p) => p.join(" ")).join(" ")).includes(q)));
-    total += fs.length;
-    if (!fs.length) return "";
-    return `<section class="theme" style="--c:${b.c}">
-      <div class="theme-head"><span class="brique">${esc(b.nom)}</span><h2>${esc(t.titre)}</h2><span class="count">${fs.length}</span><p>${esc(t.intro)}${b.prerequis ? " Prérequis : " + esc(b.prerequis) + "." : ""}</p></div>
-      <div class="list">${fs.map((f) => fnHtml(f, b.c)).join("")}</div>
-    </section>`;
+  for (const [k, b] of Object.entries(D.briques)) {
+    if (filtre !== "Tous" && filtre !== k) continue;
+    let bloc = "";
+    for (const t of THEMES_PAR_BRIQUE[k]) {
+      const fs = D.fonctions.filter((f) => f.t === t.id && correspond(f, q));
+      if (!fs.length) continue;
+      total += fs.length;
+      bloc += `<div class="nav-theme">${esc(t.titre)}</div>` + fs.map((f) => {
+        const a = ancre(f.n);
+        return `<a class="nav-link nav-fn" style="--c:${b.c}" href="#${a}" ${a === courant ? 'aria-current="page"' : ""}><span>${nameHtml(f.n)}</span></a>`;
+      }).join("");
+    }
+    if (bloc) html += `<div class="nav-brique" style="--c:${b.c}"><span class="dot"></span>${esc(b.nom)}</div>` + bloc;
+  }
+  if (q && !total) html += `<div class="nav-empty">Aucune fonction ne correspond à « ${esc($("#q").value.trim())} ».</div>`;
+  $("#nav").innerHTML = html;
+}
+
+function boutonRetour() {
+  return `<button class="back" type="button" data-retour>← Index</button>`;
+}
+
+function renderFiche(f) {
+  const b = D.briques[f.b] || { nom: f.b, c: "var(--accent)" };
+  const t = THEME[f.t];
+  const i = ORDRE.indexOf(f);
+  const prev = ORDRE[i - 1], next = ORDRE[i + 1];
+  const params = f.p.length ? `<section class="sec"><h3>Paramètres</h3><table class="params"><thead><tr><th>Nom</th><th>Rôle</th></tr></thead><tbody>${f.p.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v || "—")}</td></tr>`).join("")}</tbody></table></section>` : "";
+  const pal = f.palette ? `<section class="sec"><h3>Palette</h3><div class="swatches">${f.palette.map(([k, h]) => `<div class="sw"><span style="background:${esc(h)}"></span><code>${esc(k)}<br>${esc(h)}</code></div>`).join("")}</div></section>` : "";
+  const ap = f.a ? `<section class="sec"><h3>Aperçu du rendu</h3><div class="preview">${f.a}</div></section>` : "";
+  const tags = [...(f.r ? [`Renvoie : ${esc(f.r)}`] : []), ...f.tags.map(esc), `<a href="${DEPOT + encodeURI(f.f)}" target="_blank" rel="noopener">${esc(f.f)}</a>`];
+  return `<article class="fiche">
+    ${boutonRetour()}
+    <div class="crumb" style="--c:${b.c}"><span class="b">${esc(b.nom)}</span><span>›</span><span>${esc(t ? t.titre : "")}</span></div>
+    <h2 style="--c:${b.c}">${nameHtml(f.n)}</h2>
+    <p class="lead">${esc(f.d)}</p>
+    ${b.prerequis ? `<p class="note" style="margin-top:6px">Prérequis : ${esc(b.prerequis)}.</p>` : ""}
+    <div class="meta">${tags.map((x) => `<span class="tag">${x}</span>`).join("")}</div>
+    <section class="sec"><h3>Signature</h3><div class="code"><span class="txt">${esc(f.n + " " + f.s)}</span><button class="copy" type="button">Copier</button></div></section>
+    ${params}
+    <section class="sec"><h3>Exemple</h3><div class="code"><span class="txt">${esc(f.ex)}</span><button class="copy" type="button">Copier</button></div></section>
+    ${ap}${pal}
+    <nav class="pager" aria-label="Fonctions voisines">
+      ${prev ? `<a class="prev" href="#${ancre(prev.n)}"><small>← Précédente</small><span>${esc(prev.n)}</span></a>` : ""}
+      ${next ? `<a class="next" href="#${ancre(next.n)}"><small>Suivante →</small><span>${esc(next.n)}</span></a>` : ""}
+    </nav>
+  </article>`;
+}
+
+function renderAccueil() {
+  const cards = Object.entries(D.briques).map(([k, b]) => {
+    const ts = THEMES_PAR_BRIQUE[k];
+    const n = D.fonctions.filter((f) => f.b === k).reduce((a, f) => a + 1 + (f.variantes || 0), 0);
+    const premiere = ORDRE.find((f) => f.b === k);
+    return `<a class="card" style="--c:${b.c};text-decoration:none;color:inherit" href="#${premiere ? ancre(premiere.n) : "accueil"}">
+      <b>${esc(b.nom)}</b><span class="n">${n} fonction${n > 1 ? "s" : ""} · dossier ${esc(b.dossier || "")}${b.prerequis ? " · prérequis : " + esc(b.prerequis) : ""}</span>
+      <ul>${ts.map((t) => `<li>${esc(t.titre)}</li>`).join("")}</ul></a>`;
   }).join("");
-  $("#out").innerHTML = html;
-  $("#empty").hidden = total > 0;
-  if (q && total <= 3) document.querySelectorAll(".fn").forEach((d) => d.open = true);
+  return `<article class="fiche home">
+    ${boutonRetour()}
+    <h2>Toute la boîte à outils DAX, fonction par fonction</h2>
+    <p class="lead">Choisis une fonction dans l'index pour voir sa signature, ses paramètres, un exemple à copier et un aperçu du rendu. Raccourcis : <b>/</b> pour chercher, <b>←</b> et <b>→</b> pour passer d'une fonction à l'autre.</p>
+    <div class="cards">${cards}</div>
+    <p class="note">Page générée automatiquement depuis les scripts du dépôt par <code>catalogue/generer.py</code>. Les aperçus sont des rendus d'exemple, avec des valeurs fictives.</p>
+  </article>`;
+}
+
+function renderDepot() {
+  const fichiers = D.fichiers.map((f) => {
+    const vue = f.format === "TMDL" ? "vue TMDL" : "vue de requête DAX";
+    const br = f.briques.map((k) => D.briques[k] ? D.briques[k].nom : k).join(", ");
+    const tables = f.tables.map((t) => `<li><code>${esc(t.nom)}</code>${t.doc ? " : " + esc(t.doc) : ""}</li>`).join("");
+    const mesures = f.mesures.map((m) => `<li><code>${esc(m.nom)}</code>${m.table ? " (table " + esc(m.table) + ")" : ""}${m.doc ? " : " + esc(m.doc) : ""}</li>`).join("");
+    return `<div class="file">
+      <div class="file-head"><a href="${DEPOT + encodeURI(f.chemin)}" target="_blank" rel="noopener">${esc(f.chemin)}</a><span class="tag">${esc(f.format)}</span></div>
+      <div class="file-meta">${f.nbFonctions} fonction${f.nbFonctions > 1 ? "s" : ""}${br ? " · " + esc(br) : ""} · à coller dans la ${vue}</div>
+      ${tables ? `<div class="file-meta" style="margin-top:6px"><b>Tables créées</b></div><ul>${tables}</ul>` : ""}
+      ${mesures ? `<div class="file-meta" style="margin-top:6px"><b>Mesures créées</b></div><ul>${mesures}</ul>` : ""}
+    </div>`;
+  }).join("");
+  return `<article class="fiche">
+    ${boutonRetour()}
+    <h2 style="font-family:var(--font-display);font-weight:600">Contenu du dépôt</h2>
+    <p class="lead">Chaque script, ce qu'il installe et où le coller dans Power BI.</p>
+    <section class="sec"><div class="files">${fichiers}</div></section>
+  </article>`;
+}
+
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1)) || "accueil";
+  const f = PAR_ANCRE[h];
+  courant = f ? h : (h === "depot" ? "depot" : "accueil");
+  $("#main").innerHTML = f ? renderFiche(f) : courant === "depot" ? renderDepot() : renderAccueil();
+  document.body.classList.toggle("fiche-ouverte", !!location.hash && h !== "index");
+  document.title = f ? f.n + " · Catalogue PBI-Doc" : "Catalogue PBI-Doc";
+  renderNav();
+  const actif = document.querySelector('.nav [aria-current="page"]');
+  if (actif) actif.scrollIntoView({ block: "nearest" });
+  window.scrollTo(0, 0);
 }
 
 document.addEventListener("click", async (e) => {
+  if (e.target.closest("[data-retour]")) { location.hash = "index"; return; }
   const btn = e.target.closest(".copy"); if (!btn) return;
   e.preventDefault();
   const txt = btn.parentElement.querySelector(".txt");
@@ -1839,7 +1949,29 @@ document.addEventListener("click", async (e) => {
   catch { const r = document.createRange(); r.selectNodeContents(txt); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Sélectionné"; }
   setTimeout(() => btn.textContent = "Copier", 1500);
 });
-$("#q").addEventListener("input", render);
 
-initStats(); initFichiers(); initChips(); render();
+$("#q").addEventListener("input", renderNav);
+$("#q").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const premier = document.querySelector(".nav-fn");
+    if (premier) location.hash = premier.getAttribute("href").slice(1);
+  }
+  if (e.key === "Escape") { e.target.value = ""; renderNav(); }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "/") { e.preventDefault(); $("#q").focus(); return; }
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    const i = ORDRE.findIndex((f) => ancre(f.n) === courant);
+    const cible = e.key === "ArrowRight" ? ORDRE[i + 1] : ORDRE[i - 1];
+    if (i >= 0 && cible) location.hash = ancre(cible.n);
+    else if (i < 0 && e.key === "ArrowRight" && ORDRE[0]) location.hash = ancre(ORDRE[0].n);
+  }
+});
+window.addEventListener("hashchange", route);
+
+initStats(); initChips(); route();
+}
 </script>
+</body>
+</html>
