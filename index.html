@@ -92,6 +92,11 @@ button { font: inherit; color: inherit; }
 .sec { margin-top: 28px; }
 .sec h3 { margin: 0 0 8px; font: 600 0.95rem var(--font-display); }
 .code { position: relative; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; padding-right: 84px; font: 0.86rem/1.6 var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-long { white-space: pre; overflow-x: auto; max-height: 520px; overflow-y: auto; overflow-wrap: normal; font-size: 0.8rem; }
+.code-long { padding-right: 14px; }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.sec-head h3 { margin: 0; }
+.sec-head .copy { position: static; }
 .copy { position: absolute; top: 7px; right: 7px; font-size: 0.76rem; padding: 4px 10px; min-height: 30px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
 .copy:hover { border-color: var(--accent); }
 table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -280,7 +285,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Lib.Echap ( 'Produits'[Nom] )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Echap = ( texte ) =>\n    SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( \"\" & texte, \"&\", \"&amp;\" ), \"<\", \"&lt;\" ), \">\", \"&gt;\" )",
+   "u": []
   },
   {
    "n": "Lib.Badge",
@@ -303,7 +310,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Lib.Badge ( \"Validé\", Lib.Couleur.Vert () )",
    "a": "<span style=\"background:#2E7D321A;color:#2E7D32;padding:1px 8px;border-radius:10px;font-size:11px;white-space:nowrap\">Validé<\/span><span style=\"background:#EF6C001A;color:#EF6C00;padding:1px 8px;border-radius:10px;font-size:11px;white-space:nowrap\">À revoir<\/span><span style=\"background:#C628281A;color:#C62828;padding:1px 8px;border-radius:10px;font-size:11px;white-space:nowrap\">Bloqué<\/span>",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Badge = ( texte, couleur ) =>\n    \"<span style='background:\" & couleur & \"1A;color:\" & couleur\n        & \";padding:1px 8px;border-radius:10px;font-size:11px;white-space:nowrap'>\"\n        & Lib.Echap ( texte ) & \"<\/span>\"",
+   "u": [
+    "Lib.Echap"
+   ]
   },
   {
    "n": "Lib.Couleur.*",
@@ -355,7 +366,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
      "#E1DFDD"
     ]
    ],
-   "variantes": 8
+   "variantes": 8,
+   "code": "FUNCTION Lib.Couleur.Vert = () => \"#2E7D32\"\nFUNCTION Lib.Couleur.Orange = () => \"#EF6C00\"\nFUNCTION Lib.Couleur.Rouge = () => \"#C62828\"\nFUNCTION Lib.Couleur.Bleu = () => \"#118DFF\"\nFUNCTION Lib.Couleur.Gris = () => \"#8A8886\"\nFUNCTION Lib.Couleur.Texte = () => \"#252423\"\nFUNCTION Lib.Couleur.TexteSecondaire = () => \"#605E5C\"\nFUNCTION Lib.Couleur.Fond = () => \"#F3F2F1\"\nFUNCTION Lib.Couleur.Bordure = () => \"#E1DFDD\"",
+   "u": []
   },
   {
    "n": "Lib.Couleur.Seuil",
@@ -382,7 +395,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Lib.Couleur.Seuil ( DIVIDE ( [CA], [Objectif] ), 0.8, 1 )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Couleur.Seuil = ( valeur, seuilBas, seuilHaut ) =>\n    SWITCH (\n        TRUE (),\n        ISBLANK ( valeur ), Lib.Couleur.Gris (),\n        valeur >= seuilHaut, Lib.Couleur.Vert (),\n        valeur >= seuilBas, Lib.Couleur.Orange (),\n        Lib.Couleur.Rouge ()\n    )",
+   "u": [
+    "Lib.Couleur.*"
+   ]
   },
   {
    "n": "Lib.Couleur.Ecart",
@@ -405,7 +422,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Lib.Couleur.Ecart ( Lib.Temps.Variation ( [Délai], 'Dates'[Date] ), TRUE () )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Couleur.Ecart = ( ecart, sensInverse ) =>\n    VAR _Favorable = IF ( sensInverse, - ecart, ecart )\n    RETURN\n        SWITCH (\n            TRUE (),\n            ISBLANK ( ecart ) || ecart = 0, Lib.Couleur.Gris (),\n            _Favorable > 0, Lib.Couleur.Vert (),\n            Lib.Couleur.Rouge ()\n        )",
+   "u": [
+    "Lib.Couleur.*"
+   ]
   },
   {
    "n": "Lib.Fleche",
@@ -424,7 +445,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Lib.Fleche ( Lib.Temps.Variation ( [CA], 'Dates'[Date] ) )",
    "a": "<span style=\"font-size:18px;color:#2E7D32\">▲<\/span><span style=\"font-size:18px;color:#C62828\">▼<\/span><span style=\"font-size:18px;color:#8A8886\">►<\/span>",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Fleche = ( ecart ) =>\n    SWITCH (\n        TRUE (),\n        ISBLANK ( ecart ) || ecart = 0, UNICHAR ( 9658 ),\n        ecart > 0, UNICHAR ( 9650 ),\n        UNICHAR ( 9660 )\n    )",
+   "u": []
   },
   {
    "n": "Lib.Format.Compact",
@@ -443,7 +466,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Lib.Format.Compact ( [CA] )",
    "a": "<code style=\"font-family:var(--font-code)\">1234567 → 1,2 M<\/code><code style=\"font-family:var(--font-code)\">48210 → 48,2 k<\/code>",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Format.Compact = ( valeur ) =>\n    VAR _Abs = ABS ( valeur )\n    RETURN\n        SWITCH (\n            TRUE (),\n            ISBLANK ( valeur ), \"–\",\n            _Abs >= 1000000000, FORMAT ( valeur / 1000000000, \"0.0\" ) & \" Md\",\n            _Abs >= 1000000, FORMAT ( valeur / 1000000, \"0.0\" ) & \" M\",\n            _Abs >= 1000, FORMAT ( valeur / 1000, \"0.0\" ) & \" k\",\n            FORMAT ( valeur, \"0\" )\n        )",
+   "u": []
   },
   {
    "n": "Lib.Format.Variation",
@@ -462,7 +487,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Lib.Format.Variation ( Lib.Temps.Variation ( [CA], 'Dates'[Date] ) )",
    "a": "<code style=\"font-family:var(--font-code)\">0,052 → +5,2 %<\/code><code style=\"font-family:var(--font-code)\">−0,031 → -3,1 %<\/code>",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Format.Variation = ( valeur ) =>\n    IF (\n        ISBLANK ( valeur ),\n        \"–\",\n        IF ( valeur > 0, \"+\", \"\" ) & FORMAT ( valeur, \"0.0 %\" )\n    )",
+   "u": []
   },
   {
    "n": "Lib.Temps.AnPrecedent",
@@ -485,7 +512,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "CA N-1 = Lib.Temps.AnPrecedent ( [CA], 'Dates'[Date] )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Temps.AnPrecedent = ( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR ) =>\n    CALCULATE ( mesure, SAMEPERIODLASTYEAR ( colonneDate ) )",
+   "u": []
   },
   {
    "n": "Lib.Temps.CumulAnnuel",
@@ -508,7 +537,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "CA cumulé = Lib.Temps.CumulAnnuel ( [CA], 'Dates'[Date] )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Temps.CumulAnnuel = ( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR ) =>\n    CALCULATE ( mesure, DATESYTD ( colonneDate ) )",
+   "u": []
   },
   {
    "n": "Lib.Temps.CumulAnnuelPrecedent",
@@ -531,7 +562,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "CA cumulé N-1 = Lib.Temps.CumulAnnuelPrecedent ( [CA], 'Dates'[Date] )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Temps.CumulAnnuelPrecedent = ( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR ) =>\n    CALCULATE ( mesure, SAMEPERIODLASTYEAR ( DATESYTD ( colonneDate ) ) )",
+   "u": []
   },
   {
    "n": "Lib.Temps.Variation",
@@ -554,7 +587,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "CA var. % = Lib.Temps.Variation ( [CA], 'Dates'[Date] )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Temps.Variation = ( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR ) =>\n    VAR _Actuel = mesure\n    VAR _Precedent = CALCULATE ( mesure, SAMEPERIODLASTYEAR ( colonneDate ) )\n    RETURN\n        DIVIDE ( _Actuel - _Precedent, _Precedent )",
+   "u": []
   },
   {
    "n": "Lib.Temps.MoyenneMobile",
@@ -581,7 +616,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "CA moyenne 30 j = Lib.Temps.MoyenneMobile ( [CA], 'Dates'[Date], 30 )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.Temps.MoyenneMobile = ( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR, nbJours ) =>\n    AVERAGEX (\n        DATESINPERIOD ( colonneDate, MAX ( colonneDate ), - nbJours, DAY ),\n        CALCULATE ( mesure )\n    )",
+   "u": []
   },
   {
    "n": "Svg.Barre",
@@ -611,7 +648,15 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     "Catégorie : URL d'image",
     "Variante : Svg.Barre.Brut (code SVG brut)"
    ],
-   "variantes": 1
+   "variantes": 1,
+   "code": "FUNCTION Svg.Barre = ( valeur, maximum, couleur ) =>\n    Svg.Image ( Svg.Barre.Brut ( valeur, maximum, couleur ) )\n\nFUNCTION Svg.Barre.Brut = ( valeur, maximum, couleur ) =>\n    VAR _Largeur = MIN ( 100 * DIVIDE ( MAX ( valeur, 0 ), maximum, 0 ), 100 )\n    RETURN\n        \"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 20' width='160' height='20'>\"\n            & \"<rect x='0' y='4' width='100' height='12' rx='2' fill='\" & Lib.Couleur.Bordure () & \"'/>\"\n            & \"<rect x='0' y='4' width='\" & Svg.Nb ( _Largeur ) & \"' height='12' rx='2' fill='\" & couleur & \"'/>\"\n            & \"<text x='106' y='15' font-family='Segoe UI,Arial' font-size='11' fill='\" & Lib.Couleur.Texte () & \"'>\"\n            & Lib.Echap ( Lib.Format.Compact ( valeur ) ) & \"<\/text>\"\n            & \"<\/svg>\"",
+   "u": [
+    "Lib.Couleur.*",
+    "Lib.Echap",
+    "Lib.Format.Compact",
+    "Svg.Image",
+    "Svg.Nb"
+   ]
   },
   {
    "n": "Svg.Progression",
@@ -633,7 +678,14 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     "Catégorie : URL d'image",
     "Variante : Svg.Progression.Brut (code SVG brut)"
    ],
-   "variantes": 1
+   "variantes": 1,
+   "code": "FUNCTION Svg.Progression = ( taux ) =>\n    Svg.Image ( Svg.Progression.Brut ( taux ) )\n\nFUNCTION Svg.Progression.Brut = ( taux ) =>\n    VAR _Couleur = Lib.Couleur.Seuil ( taux, 0.5, 0.8 )\n    VAR _Largeur = 100 * MIN ( MAX ( taux, 0 ), 1 )\n    RETURN\n        \"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 20' width='150' height='20'>\"\n            & \"<rect x='0' y='6' width='100' height='8' rx='4' fill='\" & Lib.Couleur.Bordure () & \"'/>\"\n            & \"<rect x='0' y='6' width='\" & Svg.Nb ( _Largeur ) & \"' height='8' rx='4' fill='\" & _Couleur & \"'/>\"\n            & \"<text x='106' y='15' font-family='Segoe UI,Arial' font-size='11' fill='\" & _Couleur & \"'>\"\n            & FORMAT ( taux, \"0 %\" ) & \"<\/text>\"\n            & \"<\/svg>\"",
+   "u": [
+    "Lib.Couleur.*",
+    "Lib.Couleur.Seuil",
+    "Svg.Image",
+    "Svg.Nb"
+   ]
   },
   {
    "n": "Svg.Courbe",
@@ -663,7 +715,12 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     "Catégorie : URL d'image",
     "Variante : Svg.Courbe.Brut (code SVG brut)"
    ],
-   "variantes": 1
+   "variantes": 1,
+   "code": "FUNCTION Svg.Courbe = ( mesure : ANYVAL EXPR, colonneAxe : ANYREF EXPR, couleur ) =>\n    Svg.Image ( Svg.Courbe.Brut ( mesure, colonneAxe, couleur ) )\n\nFUNCTION Svg.Courbe.Brut = ( mesure : ANYVAL EXPR, colonneAxe : ANYREF EXPR, couleur ) =>\n    VAR _Largeur = 120\n    VAR _Hauteur = 30\n    VAR _Marge = 3\n    VAR _Points =\n        FILTER (\n            ADDCOLUMNS (\n                VALUES ( colonneAxe ),\n                \"@x\", 1 * colonneAxe,\n                \"@y\", CALCULATE ( mesure )\n            ),\n            NOT ISBLANK ( [@y] )\n        )\n    VAR _NbPoints = COUNTROWS ( _Points )\n    VAR _MinX = MINX ( _Points, [@x] )\n    VAR _MaxX = MAXX ( _Points, [@x] )\n    VAR _MinY = MINX ( _Points, [@y] )\n    VAR _MaxY = MAXX ( _Points, [@y] )\n    VAR _Coordonnees =\n        CONCATENATEX (\n            _Points,\n            Svg.Nb ( _Marge + DIVIDE ( [@x] - _MinX, _MaxX - _MinX, 0 ) * ( _Largeur - 2 * _Marge ) )\n                & \",\"\n                & Svg.Nb ( _Hauteur - _Marge - DIVIDE ( [@y] - _MinY, _MaxY - _MinY, 0.5 ) * ( _Hauteur - 2 * _Marge ) ),\n            \" \",\n            [@x], ASC\n        )\n    VAR _DernierY = MAXX ( TOPN ( 1, _Points, [@x], DESC ), [@y] )\n    VAR _PointX = _Largeur - _Marge\n    VAR _PointY = _Hauteur - _Marge - DIVIDE ( _DernierY - _MinY, _MaxY - _MinY, 0.5 ) * ( _Hauteur - 2 * _Marge )\n    RETURN\n        IF (\n            _NbPoints >= 2,\n            \"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 \" & _Largeur & \" \" & _Hauteur\n                & \"' width='\" & _Largeur & \"' height='\" & _Hauteur & \"'>\"\n                & \"<polyline fill='none' stroke='\" & couleur & \"' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round' points='\"\n                & _Coordonnees & \"'/>\"\n                & \"<circle cx='\" & Svg.Nb ( _PointX ) & \"' cy='\" & Svg.Nb ( _PointY ) & \"' r='2.5' fill='\" & couleur & \"'/>\"\n                & \"<\/svg>\"\n        )",
+   "u": [
+    "Svg.Image",
+    "Svg.Nb"
+   ]
   },
   {
    "n": "Svg.Tendance",
@@ -689,7 +746,13 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     "Catégorie : URL d'image",
     "Variante : Svg.Tendance.Brut (code SVG brut)"
    ],
-   "variantes": 1
+   "variantes": 1,
+   "code": "FUNCTION Svg.Tendance = ( ecart, sensInverse ) =>\n    Svg.Image ( Svg.Tendance.Brut ( ecart, sensInverse ) )\n\nFUNCTION Svg.Tendance.Brut = ( ecart, sensInverse ) =>\n    VAR _Couleur = Lib.Couleur.Ecart ( ecart, sensInverse )\n    VAR _Forme =\n        SWITCH (\n            TRUE (),\n            ISBLANK ( ecart ) || ecart = 0, \"<rect x='3' y='8' width='12' height='4' rx='1' fill='\" & _Couleur & \"'/>\",\n            ecart > 0, \"<polygon points='9,3 16,15 2,15' fill='\" & _Couleur & \"'/>\",\n            \"<polygon points='2,5 16,5 9,17' fill='\" & _Couleur & \"'/>\"\n        )\n    RETURN\n        \"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 20' width='80' height='20'>\"\n            & _Forme\n            & \"<text x='20' y='15' font-family='Segoe UI,Arial' font-size='11' fill='\" & _Couleur & \"'>\"\n            & Lib.Format.Variation ( ecart ) & \"<\/text>\"\n            & \"<\/svg>\"",
+   "u": [
+    "Lib.Couleur.Ecart",
+    "Lib.Format.Variation",
+    "Svg.Image"
+   ]
   },
   {
    "n": "Svg.Image",
@@ -708,7 +771,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Svg.Image ( Svg.Courbe.Brut ( [CA], 'Dates'[Début de mois], Lib.Couleur.Bleu () ) )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Svg.Image = ( svg ) =>\n    IF (\n        ISBLANK ( svg ) || svg = \"\",\n        BLANK (),\n        \"data:image/svg+xml;utf8,\" & SUBSTITUTE ( SUBSTITUTE ( svg, \"%\", \"%25\" ), \"#\", \"%23\" )\n    )",
+   "u": []
   },
   {
    "n": "Svg.Nb",
@@ -727,7 +792,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Svg.Nb ( 12.5 )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Svg.Nb = ( valeur ) =>\n    SUBSTITUTE ( FORMAT ( valeur + 0, \"0.0\" ), \",\", \".\" )",
+   "u": []
   },
   {
    "n": "Carrousel.Echap",
@@ -746,7 +813,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Carrousel.Echap ( \"A & B\" )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Carrousel.Echap =\n    ( texte : STRING ) =>\n    SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( texte, \"&\", \"&amp;\" ), \"<\", \"&lt;\" ), \">\", \"&gt;\" )",
+   "u": []
   },
   {
    "n": "Carrousel.Nb",
@@ -765,7 +834,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Carrousel.Nb ( 33.333 )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Carrousel.Nb =\n    ( valeur : NUMERIC ) =>\n    VAR _Texte = SUBSTITUTE ( FORMAT ( ROUND ( valeur + 0, 3 ), \"0.###\" ), \",\", \".\" )\n    RETURN\n        IF ( RIGHT ( _Texte, 1 ) = \".\", LEFT ( _Texte, LEN ( _Texte ) - 1 ), _Texte )",
+   "u": []
   },
   {
    "n": "Carrousel.Diapo",
@@ -812,7 +883,12 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Carrousel.Diapo ( 1, \"Commerçants\", \"Montant des opérations\", [Montant des opérations], 'Dates'[Date], \"#,0,, M€\" )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Carrousel.Diapo =\n    (\n        indice : NUMERIC,\n        perimetre : STRING,\n        libelle : STRING,\n        mesure : ANYVAL EXPR,\n        colonneDate : ANYREF EXPR,\n        formatValeur : STRING,\n        nbMois : NUMERIC = 12,\n        sensInverse : BOOLEAN = FALSE ()\n    ) =>\n    VAR _DernierJour = MAXX ( LASTNONBLANK ( colonneDate, mesure ), colonneDate )\n    VAR _Fin = EOMONTH ( _DernierJour, 0 )\n    VAR _FinN1 = EOMONTH ( _Fin, -12 )\n    VAR _Valeur = CALCULATE ( mesure, DATESBETWEEN ( colonneDate, DATE ( YEAR ( _Fin ), 1, 1 ), _Fin ) )\n    VAR _Precedent = CALCULATE ( mesure, DATESBETWEEN ( colonneDate, DATE ( YEAR ( _Fin ) - 1, 1, 1 ), _FinN1 ) )\n    VAR _Variation = DIVIDE ( _Valeur - _Precedent, _Precedent )\n    VAR _Favorable = IF ( sensInverse, _Variation < 0, _Variation > 0 )\n\n    // Courbe : valeur de chaque mois, du plus ancien au plus récent\n    VAR _Serie =\n        ADDCOLUMNS (\n            SELECTCOLUMNS ( GENERATESERIES ( 1, nbMois, 1 ), \"k\", [Value] ),\n            \"@v\",\n                VAR _FinMois = EOMONTH ( _Fin, [k] - nbMois )\n                RETURN\n                    COALESCE ( CALCULATE ( mesure, DATESBETWEEN ( colonneDate, EOMONTH ( _FinMois, -1 ) + 1, _FinMois ) ), 0 )\n        )\n    VAR _Min = MINX ( _Serie, [@v] )\n    VAR _Max = MAXX ( _Serie, [@v] )\n    VAR _Points =\n        CONCATENATEX (\n            _Serie,\n            Carrousel.Nb ( ( [k] - 1 ) * 640 / MAX ( nbMois - 1, 1 ) ) & \",\"\n                & Carrousel.Nb ( 82 - DIVIDE ( [@v] - _Min, _Max - _Min, 0.5 ) * 74 ),\n            \" \",\n            [k], ASC\n        )\n\n    // Textes\n    VAR _Titre =\n        IF ( LEN ( perimetre ) > 0, \"<strong>\" & Carrousel.Echap ( perimetre ) & \"<\/strong> : \", \"\" )\n            & Carrousel.Echap ( libelle )\n    VAR _Badge =\n        IF (\n            ISBLANK ( _Variation ),\n            \"<div class='kpi-badge kpi-badge-neutre'>–<\/div>\",\n            \"<div class='kpi-badge \" & IF ( _Favorable, \"kpi-badge-positif\", \"kpi-badge-negatif\" ) & \"'>\"\n                & IF ( _Variation > 0, \"↑\", IF ( _Variation < 0, \"↓\", \"→\" ) ) & \"&nbsp;\"\n                & FORMAT ( ABS ( _Variation ), \"0.0%\" )\n            & \"<\/div>\"\n        )\n    VAR _Id = \"kpiDegrade\" & indice\n    RETURN\n        IF (\n            ISBLANK ( _DernierJour ),\n            \"<div class='kpi-slide kpi-slide-\" & indice & \"'>\"\n                & \"<div class='kpi-title'>\" & _Titre & \"<\/div>\"\n                & \"<div class='kpi-vide'>Aucune donnée sur la période<\/div>\"\n            & \"<\/div>\",\n            \"<div class='kpi-slide kpi-slide-\" & indice & \"'>\"\n                & \"<div class='kpi-title'>\" & _Titre & \"<\/div>\"\n                & \"<div class='kpi-value'>\" & Carrousel.Echap ( FORMAT ( _Valeur, formatValeur ) ) & \"<\/div>\"\n                & \"<div class='kpi-subtitle'>Cumulé depuis le début de l'année jusqu'à \" & FORMAT ( _Fin, \"mmmm yyyy\" ) & \"<\/div>\"\n                & \"<div class='kpi-divider'><\/div>\"\n                & \"<div class='kpi-chart-header'>\"\n                    & \"<div class='kpi-chart-label'>Évolution vs \" & FORMAT ( _FinN1, \"mmmm yyyy\" ) & \"<\/div>\"\n                    & _Badge\n                & \"<\/div>\"\n                & \"<div class='kpi-chart'>\"\n                    & \"<svg viewBox='0 0 640 90' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'>\"\n                        & \"<defs><linearGradient id='\" & _Id & \"' x1='0' y1='0' x2='0' y2='1'>\"\n                            & \"<stop class='kpi-stop' offset='0%' stop-opacity='0.18'/>\"\n                            & \"<stop class='kpi-stop' offset='100%' stop-opacity='0.01'/>\"\n                        & \"<\/linearGradient><\/defs>\"\n                        & \"<line class='kpi-grid' x1='0' y1='25' x2='640' y2='25'/>\"\n                        & \"<line class='kpi-grid' x1='0' y1='50' x2='640' y2='50'/>\"\n                        & \"<line class='kpi-grid' x1='0' y1='75' x2='640' y2='75'/>\"\n                        & \"<polygon class='kpi-area' fill='url(#\" & _Id & \")' points='\" & _Points & \" 640,90 0,90'/>\"\n                        & \"<polyline class='kpi-line' pathLength='1000' points='\" & _Points & \"'/>\"\n                    & \"<\/svg>\"\n                & \"<\/div>\"\n            & \"<\/div>\"\n        )",
+   "u": [
+    "Carrousel.Echap",
+    "Carrousel.Nb"
+   ]
   },
   {
    "n": "Carrousel.Style",
@@ -843,7 +919,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Carrousel.Style ( 3, \"#702082\", \"#F2A900\", 6 )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Carrousel.Style =\n    ( nbDiapos : NUMERIC, couleur : STRING, couleurActive : STRING, secondesParDiapo : NUMERIC ) =>\n    VAR _N = MAX ( nbDiapos, 1 )\n    VAR _Duree = Carrousel.Nb ( _N * secondesParDiapo ) & \"s\"\n    VAR _Palier = ( 90 - 6 * ( _N - 1 ) ) / _N\n    VAR _Etapes = SELECTCOLUMNS ( GENERATESERIES ( 0, _N - 1, 1 ), \"i\", [Value] )\n    VAR _Defilement =\n        \"@keyframes kpiDefilement { \"\n            & CONCATENATEX (\n                _Etapes,\n                VAR _Debut = [i] * ( _Palier + 6 )\n                VAR _Position = \"transform: translateX(\" & Carrousel.Nb ( - [i] * 100 / _N ) & \"%);\"\n                RETURN\n                    Carrousel.Nb ( _Debut ) & \"% { \" & _Position & \" } \" & Carrousel.Nb ( _Debut + _Palier ) & \"% { \" & _Position & \" }\",\n                \" \",\n                [i], ASC\n            )\n            & \" 100% { transform: translateX(0%); } }\"\n    VAR _Inactif = \"background: #3A3A3A; transform: scaleX(1);\"\n    VAR _Actif = \"background: \" & couleurActive & \"; transform: scaleX(1.18);\"\n    VAR _Reperes =\n        CONCATENATEX (\n            _Etapes,\n            VAR _Debut = [i] * ( _Palier + 6 )\n            VAR _FinActif = IF ( [i] = _N - 1, 94, _Debut + _Palier + 6 )\n            VAR _Cle = \"kpiRepere\" & ( [i] + 1 )\n            RETURN\n                \".kpi-dot-\" & ( [i] + 1 ) & \" { animation: \" & _Cle & \" \" & _Duree & \" linear infinite; } \"\n                    & \"@keyframes \" & _Cle & \" { \"\n                    & IF (\n                        [i] = 0,\n                        \"0%, \" & Carrousel.Nb ( _FinActif - 0.001 ) & \"% { \" & _Actif & \" } \"\n                            & Carrousel.Nb ( _FinActif ) & \"%, 93.999% { \" & _Inactif & \" } 94%, 100% { \" & _Actif & \" }\",\n                        \"0%, \" & Carrousel.Nb ( _Debut - 0.001 ) & \"% { \" & _Inactif & \" } \"\n                            & Carrousel.Nb ( _Debut ) & \"%, \" & Carrousel.Nb ( _FinActif - 0.001 ) & \"% { \" & _Actif & \" } \"\n                            & Carrousel.Nb ( _FinActif ) & \"%, 100% { \" & _Inactif & \" }\"\n                    )\n                    & \" }\",\n            \" \",\n            [i], ASC\n        )\n    VAR _Traces =\n        CONCATENATEX (\n            _Etapes,\n            \".kpi-slide-\" & ( [i] + 1 ) & \" .kpi-line, .kpi-slide-\" & ( [i] + 1 ) & \" .kpi-area { animation-delay: \"\n                & Carrousel.Nb ( [i] * ( _Palier + 6 ) / 100 * _N * secondesParDiapo + 0.3 ) & \"s; }\",\n            \" \",\n            [i], ASC\n        )\n    RETURN\n        \"\n    * { box-sizing: border-box; }\n    html, body, #htmlContent, .htmlViewerEntry { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; }\n    .kpi-carousel { position: relative; width: 100%; height: 100vh; overflow: hidden; background: #FFFFFF; border: 1px solid \" & couleur & \"; border-radius: clamp(4px, 1.5vmin, 10px); }\n    .kpi-track { display: flex; width: \" & ( _N * 100 ) & \"%; height: 100%; \"\n            & IF ( _N > 1, \"animation: kpiDefilement \" & _Duree & \" linear infinite; \", \"\" ) & \"will-change: transform; }\n    .kpi-slide { width: \" & Carrousel.Nb ( 100 / _N ) & \"%; flex: 0 0 \" & Carrousel.Nb ( 100 / _N ) & \"%; height: 100%; display: flex; flex-direction: column; padding: 2vh 2.5vw 5vh 2.5vw; background: #FFFFFF; overflow: hidden; }\n    .kpi-title { flex: 0 0 auto; text-align: center; color: \" & couleur & \"; font-size: clamp(10px, min(3.4vw, 7vh), 30px); font-weight: 400; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .kpi-title strong { font-weight: 700; }\n    .kpi-value { flex: 0 0 auto; margin-top: 1.5vh; text-align: center; color: \" & couleur & \"; font-size: clamp(16px, min(8.5vw, 16vh), 76px); font-weight: 700; line-height: 1; letter-spacing: 0.02em; white-space: nowrap; }\n    .kpi-subtitle { flex: 0 0 auto; margin-top: 1vh; text-align: center; color: #666666; font-size: clamp(8px, min(2vw, 3.8vh), 16px); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .kpi-divider { flex: 0 0 auto; width: 100%; height: clamp(1px, 0.6vh, 3px); margin-top: 2vh; background: \" & couleur & \"; }\n    .kpi-chart-header { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 2vw; padding: 1.2vh 0 0.8vh 1vw; }\n    .kpi-chart-label { color: #9A9A9A; font-size: clamp(8px, min(2.4vw, 4.5vh), 18px); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n    .kpi-badge { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 4.5em; padding: 0.45em 0.8em; border-radius: 2em; font-size: clamp(9px, min(2.3vw, 4.5vh), 18px); font-weight: 700; line-height: 1; }\n    .kpi-badge-positif { color: #17833B; background: #EAF7EE; }\n    .kpi-badge-negatif { color: #C62828; background: #FDECEC; }\n    .kpi-badge-neutre { color: #666666; background: #F1F1F1; }\n    .kpi-vide { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; color: #9A9A9A; font-size: clamp(9px, min(2.4vw, 4.5vh), 16px); }\n    .kpi-chart { position: relative; flex: 1 1 0; width: 100%; min-height: 30px; overflow: hidden; border-radius: clamp(3px, 1vmin, 7px); background: linear-gradient(to bottom, rgba(0,0,0,0.015), rgba(0,0,0,0.003)); }\n    .kpi-chart svg { display: block; width: 100%; height: 100%; }\n    .kpi-grid { stroke: #EEE8F1; stroke-width: 1; }\n    .kpi-stop { stop-color: \" & couleur & \"; }\n    .kpi-area { opacity: 0; animation: kpiAire 1s ease-out forwards; }\n    .kpi-line { fill: none; stroke: \" & couleur & \"; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: kpiTrace 1.5s ease-out forwards; }\n    @keyframes kpiTrace { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }\n    @keyframes kpiAire { from { opacity: 0; } to { opacity: 1; } }\n    .kpi-pagination { position: absolute; z-index: 20; left: 50%; bottom: 1.2vh; display: \" & IF ( _N > 1, \"flex\", \"none\" ) & \"; gap: clamp(4px, 1.2vw, 8px); transform: translateX(-50%); }\n    .kpi-dot { display: block; width: clamp(10px, 3vw, 24px); height: clamp(3px, 0.9vh, 6px); border-radius: 4px; background: #3A3A3A; transform-origin: center; }\n    @media (max-height: 200px) { .kpi-subtitle { display: none; } .kpi-divider { margin-top: 1vh; } }\n    @media (max-height: 140px) { .kpi-chart, .kpi-divider { display: none; } .kpi-chart-header { flex: 1 1 auto; align-items: flex-end; } }\n    @media (max-width: 240px) { .kpi-chart-label { display: none; } .kpi-chart-header { justify-content: center; } }\n    \" & IF ( _N > 1, _Defilement & \" \" & _Reperes, \"\" ) & \" \" & _Traces",
+   "u": [
+    "Carrousel.Nb"
+   ]
   },
   {
    "n": "Carrousel.Afficher",
@@ -880,7 +960,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "tags": [
     "Visuel HTML Content"
    ],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Carrousel.Afficher =\n    (\n        diapos : STRING,\n        nbDiapos : NUMERIC,\n        couleur : STRING = \"#702082\",\n        couleurActive : STRING = \"#F2A900\",\n        secondesParDiapo : NUMERIC = 6\n    ) =>\n    \"<style>\" & Carrousel.Style ( nbDiapos, couleur, couleurActive, secondesParDiapo ) & \"<\/style>\"\n        & \"<div class='kpi-carousel'>\"\n            & \"<div class='kpi-track'>\" & diapos & \"<\/div>\"\n            & \"<div class='kpi-pagination'>\"\n                & CONCATENATEX (\n                    GENERATESERIES ( 1, MAX ( nbDiapos, 1 ), 1 ),\n                    \"<span class='kpi-dot kpi-dot-\" & [Value] & \"'><\/span>\",\n                    \"\",\n                    [Value], ASC\n                )\n            & \"<\/div>\"\n        & \"<\/div>\"",
+   "u": [
+    "Carrousel.Style"
+   ]
   },
   {
    "n": "Lib.TitreParametre",
@@ -919,7 +1003,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "Titre graphique = Lib.TitreParametre ( 'Choix axe', 'Choix axe'[Choix axe], 'Choix axe'[Choix axe Champs], \"Ventes par \", \"Ventes\" )",
    "a": "<span style=\"font-family:Segoe UI,Arial;font-weight:600\">Ventes par catégorie<\/span>",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION Lib.TitreParametre = (\n        tableParametre : ANYREF EXPR,\n        colonneLibelle : ANYREF EXPR,\n        colonneChamps : ANYREF EXPR,\n        prefixe : STRING,\n        texteParDefaut : STRING,\n        enMinuscules : BOOLEAN = TRUE ()\n    ) =>\n    VAR _Choix =\n        SELECTCOLUMNS (\n            SUMMARIZE ( tableParametre, colonneLibelle, colonneChamps ),\n            \"Libelle\", colonneLibelle\n        )\n    VAR _Libelle = MAXX ( _Choix, [Libelle] )\n    RETURN\n        IF (\n            COUNTROWS ( _Choix ) = 1,\n            prefixe & IF ( enMinuscules, LOWER ( _Libelle ), _Libelle ),\n            texteParDefaut\n        )",
+   "u": []
   },
   {
    "n": "DocModel.Donnees",
@@ -933,7 +1019,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "_DocModel = DocModel.Donnees ()",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Donnees =\n    () =>\n    VAR _Prefixe = \"_Doc\"\n    VAR _BP = \"_BonnesPratiques\"\n    VAR _Tables =\n        SELECTCOLUMNS (\n            FILTER (\n                INFO.VIEW.TABLES (),\n                ( LEFT ( [Name], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [Name], LEN ( _BP ) ) <> _BP )\n                    && NOT CONTAINSSTRING ( [Name], \"LocalDateTable_\" )\n                    && NOT CONTAINSSTRING ( [Name], \"DateTableTemplate_\" )\n            ),\n            \"Type\", \"Table\",\n            \"Table\", \"\" & [Name],\n            \"Nom\", \"\" & [Name],\n            \"NomComplet\", \"\" & [Name],\n            \"Sorte\",\n                SWITCH (\n                    TRUE (),\n                    NOT ISBLANK ( [CalculationGroupPrecedence] ), \"Groupe de calcul\",\n                    LEN ( \"\" & [Expression] ) > 0, \"Table calculée\",\n                    \"\" & [DataCategory] = \"Time\", \"Table de dates\",\n                    \"Table\"\n                ),\n            \"Format\", \"\" & [StorageMode],\n            \"Dossier\", \"\",\n            \"Source\", \"\" & [DataCategory],\n            \"Securite\", \"\",\n            \"De\", \"\",\n            \"Vers\", \"\",\n            \"Description\", \"\" & [Description],\n            \"Expression\", \"\" & [Expression],\n            \"Etat\", \"\",\n            \"Masque\", COALESCE ( [IsHidden], FALSE () ),\n            \"Cle\", FALSE (),\n            \"Nullable\", FALSE (),\n            \"Actif\", TRUE ()\n        )\n    VAR _Colonnes =\n        SELECTCOLUMNS (\n            FILTER (\n                INFO.VIEW.COLUMNS (),\n                ( LEFT ( [Table], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [Table], LEN ( _BP ) ) <> _BP )\n                    && NOT CONTAINSSTRING ( [Table], \"LocalDateTable_\" )\n                    && NOT CONTAINSSTRING ( [Table], \"DateTableTemplate_\" )\n                    && NOT CONTAINSSTRING ( [Name], \"RowNumber-\" )\n            ),\n            \"Type\", \"Colonne\",\n            \"Table\", \"\" & [Table],\n            \"Nom\", \"\" & [Name],\n            \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Sorte\", IF ( LEN ( \"\" & [Expression] ) > 0, \"Colonne calculée\", \"Colonne\" ),\n            \"Format\", \"\" & [DataType],\n            \"Dossier\", \"\" & [DisplayFolder],\n            \"Source\", \"\" & [SourceColumn],\n            \"Securite\", \"\",\n            \"De\", \"\",\n            \"Vers\", \"\",\n            \"Description\", \"\" & [Description],\n            \"Expression\", \"\" & [Expression],\n            \"Etat\", \"\",\n            \"Masque\", COALESCE ( [IsHidden], FALSE () ),\n            \"Cle\", COALESCE ( [IsKey], FALSE () ),\n            \"Nullable\", COALESCE ( [IsNullable], FALSE () ),\n            \"Actif\", TRUE ()\n        )\n    VAR _Mesures =\n        SELECTCOLUMNS (\n            FILTER ( INFO.VIEW.MEASURES (), ( LEFT ( [Table], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [Table], LEN ( _BP ) ) <> _BP ) ),\n            \"Type\", \"Mesure\",\n            \"Table\", \"\" & [Table],\n            \"Nom\", \"\" & [Name],\n            \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Sorte\", \"Mesure\",\n            \"Format\", \"\" & [FormatString],\n            \"Dossier\", \"\" & [DisplayFolder],\n            \"Source\", \"\",\n            \"Securite\", \"\",\n            \"De\", \"\",\n            \"Vers\", \"\",\n            \"Description\", \"\" & [Description],\n            \"Expression\", \"\" & [Expression],\n            \"Etat\", \"\" & [State],\n            \"Masque\", COALESCE ( [IsHidden], FALSE () ),\n            \"Cle\", FALSE (),\n            \"Nullable\", FALSE (),\n            \"Actif\", TRUE ()\n        )\n    VAR _Relations =\n        SELECTCOLUMNS (\n            FILTER (\n                INFO.VIEW.RELATIONSHIPS (),\n                ( LEFT ( [FromTable], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [FromTable], LEN ( _BP ) ) <> _BP )\n                    && ( LEFT ( [ToTable], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [ToTable], LEN ( _BP ) ) <> _BP )\n                    && NOT CONTAINSSTRING ( [ToTable], \"LocalDateTable_\" )\n                    && NOT CONTAINSSTRING ( [ToTable], \"DateTableTemplate_\" )\n            ),\n            \"Type\", \"Relation\",\n            \"Table\", \"\" & [FromTable],\n            \"Nom\", [FromTable] & \"[\" & [FromColumn] & \"] → \" & [ToTable] & \"[\" & [ToColumn] & \"]\",\n            \"NomComplet\", [FromTable] & \"[\" & [FromColumn] & \"] → \" & [ToTable] & \"[\" & [ToColumn] & \"]\",\n            \"Sorte\", \"Relation\",\n            \"Format\",\n                SWITCH ( \"\" & [FromCardinality], \"Many\", \"Plusieurs\", \"One\", \"Un\", \"\" & [FromCardinality] )\n                    & \" à \"\n                    & SWITCH ( \"\" & [ToCardinality], \"Many\", \"plusieurs\", \"One\", \"un\", \"\" & [ToCardinality] ),\n            \"Dossier\", \"\",\n            \"Source\",\n                SWITCH (\n                    \"\" & [CrossFilteringBehavior],\n                    \"OneDirection\", \"Filtre unique\",\n                    \"BothDirections\", \"Filtre bidirectionnel\",\n                    \"Automatic\", \"Automatique\",\n                    \"\" & [CrossFilteringBehavior]\n                ),\n            \"Securite\",\n                SWITCH (\n                    \"\" & [SecurityFilteringBehavior],\n                    \"OneDirection\", \"Sens unique\",\n                    \"BothDirections\", \"Deux sens\",\n                    \"None\", \"Aucun\",\n                    \"\" & [SecurityFilteringBehavior]\n                ),\n            \"De\", [FromTable] & \"[\" & [FromColumn] & \"]\",\n            \"Vers\", [ToTable] & \"[\" & [ToColumn] & \"]\",\n            \"Description\", \"\",\n            \"Expression\", \"\",\n            \"Etat\", \"\",\n            \"Masque\", FALSE (),\n            \"Cle\", FALSE (),\n            \"Nullable\", FALSE (),\n            \"Actif\", COALESCE ( [IsActive], FALSE () )\n        )\n    RETURN\n        ADDCOLUMNS (\n            UNION ( _Tables, _Colonnes, _Mesures, _Relations, DocModel.Regles () ),\n            \"Documente\", [Type] IN { \"Table\", \"Colonne\", \"Mesure\" } && LEN ( TRIM ( [Description] ) ) > 0,\n            \"Statut\",\n                SWITCH (\n                    [Type],\n                    \"Relation\", IF ( [Actif], \"Relation active\", \"Relation inactive\" ),\n                    \"Point\", \"Point à corriger\",\n                    IF ( LEN ( TRIM ( [Description] ) ) > 0, \"Documenté\", \"Non documenté\" )\n                ),\n            \"CalculeLe\", NOW ()\n        )",
+   "u": [
+    "DocModel.Regles"
+   ]
   },
   {
    "n": "DocModel.Regles",
@@ -947,7 +1037,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Regles ()",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Regles =\n    () =>\n    VAR _Prefixe = \"_Doc\"\n    VAR _BP = \"_BonnesPratiques\"\n    VAR _Tables =\n        FILTER (\n            INFO.VIEW.TABLES (),\n            ( LEFT ( [Name], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [Name], LEN ( _BP ) ) <> _BP )\n                && NOT CONTAINSSTRING ( [Name], \"LocalDateTable_\" )\n                && NOT CONTAINSSTRING ( [Name], \"DateTableTemplate_\" )\n        )\n    VAR _Colonnes =\n        FILTER (\n            INFO.VIEW.COLUMNS (),\n            ( LEFT ( [Table], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [Table], LEN ( _BP ) ) <> _BP )\n                && NOT CONTAINSSTRING ( [Table], \"LocalDateTable_\" )\n                && NOT CONTAINSSTRING ( [Table], \"DateTableTemplate_\" )\n                && NOT CONTAINSSTRING ( [Name], \"RowNumber-\" )\n        )\n    VAR _Mesures =\n        FILTER (\n            INFO.VIEW.MEASURES (),\n            ( LEFT ( [Table], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [Table], LEN ( _BP ) ) <> _BP )\n        )\n    VAR _Relations =\n        FILTER (\n            INFO.VIEW.RELATIONSHIPS (),\n            ( LEFT ( [FromTable], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [FromTable], LEN ( _BP ) ) <> _BP )\n                && ( LEFT ( [ToTable], LEN ( _Prefixe ) ) <> _Prefixe && LEFT ( [ToTable], LEN ( _BP ) ) <> _BP )\n                && NOT CONTAINSSTRING ( [ToTable], \"LocalDateTable_\" )\n                && NOT CONTAINSSTRING ( [ToTable], \"DateTableTemplate_\" )\n        )\n    VAR _Cles =\n        SELECTCOLUMNS ( _Relations, \"T\", \"\" & [FromTable], \"C\", \"\" & [FromColumn] )\n    VAR _TablesLiees =\n        UNION (\n            SELECTCOLUMNS ( _Relations, \"T\", \"\" & [FromTable] ),\n            SELECTCOLUMNS ( _Relations, \"T\", \"\" & [ToTable] )\n        )\n    VAR _TablesAvecMesures =\n        SELECTCOLUMNS ( _Mesures, \"T\", \"\" & [Table] )\n\n    // ---------- Mesures ----------\n    VAR _R01 =\n        SELECTCOLUMNS (\n            FILTER ( _Mesures, LEN ( TRIM ( \"\" & [FormatString] ) ) = 0 ),\n            \"Regle\", \"Mesure sans format\",\n            \"Gravite\", \"Avertissement\", \"Ordre\", 1, \"Categorie\", \"Mesures\",\n            \"Table\", \"\" & [Table], \"Objet\", \"\" & [Name], \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Conseil\", \"Définir une chaîne de format pour un affichage homogène dans tous les visuels.\"\n        )\n    VAR _R02 =\n        SELECTCOLUMNS (\n            FILTER ( _Mesures, LEN ( TRIM ( \"\" & [Description] ) ) = 0 ),\n            \"Regle\", \"Mesure sans description\",\n            \"Gravite\", \"Info\", \"Ordre\", 2, \"Categorie\", \"Mesures\",\n            \"Table\", \"\" & [Table], \"Objet\", \"\" & [Name], \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Conseil\", \"Ajouter une description : elle s'affiche en info-bulle dans le volet des champs.\"\n        )\n    VAR _R03 =\n        SELECTCOLUMNS (\n            FILTER ( _Mesures, TRIM ( \"\" & [Name] ) <> \"\" & [Name] ),\n            \"Regle\", \"Nom avec espaces superflus\",\n            \"Gravite\", \"Avertissement\", \"Ordre\", 1, \"Categorie\", \"Mesures\",\n            \"Table\", \"\" & [Table], \"Objet\", \"\" & [Name], \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Conseil\", \"Supprimer les espaces au début ou à la fin du nom.\"\n        )\n\n    // ---------- Colonnes ----------\n    VAR _R04 =\n        SELECTCOLUMNS (\n            FILTER (\n                _Colonnes,\n                VAR _t = \"\" & [Table]\n                VAR _c = \"\" & [Name]\n                RETURN\n                    NOT COALESCE ( [IsHidden], FALSE () )\n                        && COUNTROWS ( FILTER ( _Cles, [T] = _t && [C] = _c ) ) > 0\n            ),\n            \"Regle\", \"Clé de relation visible\",\n            \"Gravite\", \"Info\", \"Ordre\", 2, \"Categorie\", \"Colonnes\",\n            \"Table\", \"\" & [Table], \"Objet\", \"\" & [Name], \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Conseil\", \"Masquer la clé côté « plusieurs » pour orienter les utilisateurs vers la table de dimension.\"\n        )\n    VAR _R05 =\n        SELECTCOLUMNS (\n            FILTER ( _Colonnes, \"\" & [DataType] = \"Double\" ),\n            \"Regle\", \"Colonne en nombre décimal flottant\",\n            \"Gravite\", \"Info\", \"Ordre\", 2, \"Categorie\", \"Colonnes\",\n            \"Table\", \"\" & [Table], \"Objet\", \"\" & [Name], \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Conseil\", \"Pour des montants, préférer le type Décimal fixe : plus précis et plus compact.\"\n        )\n    VAR _R06 =\n        SELECTCOLUMNS (\n            FILTER ( _Colonnes, LEN ( \"\" & [Expression] ) > 0 ),\n            \"Regle\", \"Colonne calculée\",\n            \"Gravite\", \"Info\", \"Ordre\", 2, \"Categorie\", \"Colonnes\",\n            \"Table\", \"\" & [Table], \"Objet\", \"\" & [Name], \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Conseil\", \"Si possible, la créer dans Power Query ou à la source : meilleure compression et actualisation plus rapide.\"\n        )\n    VAR _R07 =\n        SELECTCOLUMNS (\n            FILTER ( _Colonnes, TRIM ( \"\" & [Name] ) <> \"\" & [Name] ),\n            \"Regle\", \"Nom avec espaces superflus\",\n            \"Gravite\", \"Avertissement\", \"Ordre\", 1, \"Categorie\", \"Colonnes\",\n            \"Table\", \"\" & [Table], \"Objet\", \"\" & [Name], \"NomComplet\", [Table] & \"[\" & [Name] & \"]\",\n            \"Conseil\", \"Supprimer les espaces au début ou à la fin du nom.\"\n        )\n\n    // ---------- Tables ----------\n    VAR _R08 =\n        SELECTCOLUMNS (\n            FILTER (\n                _Tables,\n                VAR _n = \"\" & [Name]\n                RETURN\n                    COUNTROWS ( FILTER ( _TablesLiees, [T] = _n ) ) = 0\n                        && COUNTROWS ( FILTER ( _TablesAvecMesures, [T] = _n ) ) = 0\n            ),\n            \"Regle\", \"Table isolée\",\n            \"Gravite\", \"Avertissement\", \"Ordre\", 1, \"Categorie\", \"Tables\",\n            \"Table\", \"\" & [Name], \"Objet\", \"\" & [Name], \"NomComplet\", \"\" & [Name],\n            \"Conseil\", \"Ni relation ni mesure : vérifier qu'elle est utile (une table de paramètres est normale).\"\n        )\n    VAR _R09 =\n        SELECTCOLUMNS (\n            FILTER ( _Tables, LEN ( TRIM ( \"\" & [Description] ) ) = 0 ),\n            \"Regle\", \"Table sans description\",\n            \"Gravite\", \"Info\", \"Ordre\", 2, \"Categorie\", \"Tables\",\n            \"Table\", \"\" & [Name], \"Objet\", \"\" & [Name], \"NomComplet\", \"\" & [Name],\n            \"Conseil\", \"Décrire le contenu et la granularité de la table (une ligne par…).\"\n        )\n\n    // ---------- Relations ----------\n    VAR _R10 =\n        SELECTCOLUMNS (\n            FILTER ( _Relations, \"\" & [CrossFilteringBehavior] = \"BothDirections\" ),\n            \"Regle\", \"Relation bidirectionnelle\",\n            \"Gravite\", \"Avertissement\", \"Ordre\", 1, \"Categorie\", \"Relations\",\n            \"Table\", \"\" & [FromTable],\n            \"Objet\", [FromTable] & \"[\" & [FromColumn] & \"] → \" & [ToTable] & \"[\" & [ToColumn] & \"]\",\n            \"NomComplet\", [FromTable] & \"[\" & [FromColumn] & \"] → \" & [ToTable] & \"[\" & [ToColumn] & \"]\",\n            \"Conseil\", \"Risque d'ambiguïté et de lenteur : préférer un filtre unique et CROSSFILTER dans les mesures qui en ont besoin.\"\n        )\n    VAR _R11 =\n        SELECTCOLUMNS (\n            FILTER ( _Relations, NOT COALESCE ( [IsActive], FALSE () ) ),\n            \"Regle\", \"Relation inactive\",\n            \"Gravite\", \"Info\", \"Ordre\", 2, \"Categorie\", \"Relations\",\n            \"Table\", \"\" & [FromTable],\n            \"Objet\", [FromTable] & \"[\" & [FromColumn] & \"] → \" & [ToTable] & \"[\" & [ToColumn] & \"]\",\n            \"NomComplet\", [FromTable] & \"[\" & [FromColumn] & \"] → \" & [ToTable] & \"[\" & [ToColumn] & \"]\",\n            \"Conseil\", \"Vérifier qu'elle est bien activée avec USERELATIONSHIP dans au moins une mesure.\"\n        )\n\n    RETURN\n        SELECTCOLUMNS (\n            UNION ( _R01, _R02, _R03, _R04, _R05, _R06, _R07, _R08, _R09, _R10, _R11 ),\n            \"Type\", \"Point\",\n            \"Table\", [Table],\n            \"Nom\", [Regle],\n            \"NomComplet\", [NomComplet],\n            \"Sorte\", [Categorie],\n            \"Format\", [Gravite],\n            \"Dossier\", \"\",\n            \"Source\", [Objet],\n            \"Securite\", \"\",\n            \"De\", \"\",\n            \"Vers\", \"\",\n            \"Description\", [Conseil],\n            \"Expression\", \"\",\n            \"Etat\", \"\",\n            \"Masque\", FALSE (),\n            \"Cle\", FALSE (),\n            \"Nullable\", FALSE (),\n            \"Actif\", TRUE ()\n        )",
+   "u": []
   },
   {
    "n": "DocModel.ReglesVisibles",
@@ -961,7 +1053,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.ReglesVisibles ()",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.ReglesVisibles =\n    () =>\n    FILTER ( '_DocModel', '_DocModel'[Type] = \"Point\" )",
+   "u": []
   },
   {
    "n": "DocModel.Score",
@@ -975,7 +1069,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Score ()",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Score =\n    () =>\n    VAR _V = DocModel.ReglesVisibles ()\n    VAR _NbMesures = COUNTROWS ( FILTER ( '_DocModel', '_DocModel'[Type] = \"Mesure\" ) ) + 0\n    VAR _NbColonnes = COUNTROWS ( FILTER ( '_DocModel', '_DocModel'[Type] = \"Colonne\" ) ) + 0\n    VAR _NbTables = COUNTROWS ( FILTER ( '_DocModel', '_DocModel'[Type] = \"Table\" ) ) + 0\n    VAR _NbRelations = COUNTROWS ( FILTER ( '_DocModel', '_DocModel'[Type] = \"Relation\" ) ) + 0\n    // Règle, catégorie, poids (Avertissement = 3, Info = 1)\n    VAR _Catalogue =\n        {\n            ( \"Mesure sans format\", \"Mesures\", 3 ),\n            ( \"Mesure sans description\", \"Mesures\", 1 ),\n            ( \"Nom avec espaces superflus\", \"Mesures\", 3 ),\n            ( \"Nom avec espaces superflus\", \"Colonnes\", 3 ),\n            ( \"Clé de relation visible\", \"Colonnes\", 1 ),\n            ( \"Colonne en nombre décimal flottant\", \"Colonnes\", 1 ),\n            ( \"Colonne calculée\", \"Colonnes\", 1 ),\n            ( \"Table isolée\", \"Tables\", 3 ),\n            ( \"Table sans description\", \"Tables\", 1 ),\n            ( \"Relation bidirectionnelle\", \"Relations\", 3 ),\n            ( \"Relation inactive\", \"Relations\", 1 )\n        }\n    VAR _Taux =\n        ADDCOLUMNS (\n            _Catalogue,\n            \"@Objets\",\n                SWITCH ( [Value2], \"Mesures\", _NbMesures, \"Colonnes\", _NbColonnes, \"Tables\", _NbTables, \"Relations\", _NbRelations, 0 ),\n            \"@Points\",\n                VAR _Regle = [Value1]\n                VAR _Categorie = [Value2]\n                RETURN\n                    COUNTROWS (\n                        FILTER ( _V, '_DocModel'[Nom] = _Regle && '_DocModel'[Sorte] = _Categorie )\n                    ) + 0\n        )\n    VAR _Applicables = FILTER ( _Taux, [@Objets] > 0 )\n    RETURN\n        ROUND (\n            100 * DIVIDE (\n                SUMX ( _Applicables, [Value3] * ( 1 - MIN ( 1, DIVIDE ( [@Points], [@Objets] ) ) ) ),\n                SUMX ( _Applicables, [Value3] ),\n                1\n            ),\n            0\n        )",
+   "u": [
+    "DocModel.ReglesVisibles"
+   ]
   },
   {
    "n": "DocModel.VueBonnesPratiques",
@@ -989,7 +1087,20 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.VueBonnesPratiques ()",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.VueBonnesPratiques =\n    () =>\n    VAR _V = DocModel.ReglesVisibles ()\n    VAR _Avert = FILTER ( _V, '_DocModel'[Format] = \"Avertissement\" )\n    VAR _Info = FILTER ( _V, '_DocModel'[Format] = \"Info\" )\n    VAR _NbAvert = COUNTROWS ( _Avert ) + 0\n    VAR _NbInfo = COUNTROWS ( _Info ) + 0\n    VAR _Regles =\n        SUMMARIZE (\n            _V,\n            '_DocModel'[Nom],\n            '_DocModel'[Sorte],\n            '_DocModel'[Format],\n            '_DocModel'[Description]\n        )\n    VAR _NbRegles = COUNTROWS ( _Regles ) + 0\n    VAR _CalculeLe = CALCULATE ( MAX ( '_DocModel'[CalculeLe] ), REMOVEFILTERS ( '_DocModel' ) )\n    VAR _Kpi =\n        \"<div class='dm-grid'>\"\n            & DocModel.CarteKpi ( DocModel.Icone ( \"mesure\" ), \"Mesures\",\n                COUNTROWS ( FILTER ( _V, '_DocModel'[Sorte] = \"Mesures\" ) ),\n                \"Avertissements\", COUNTROWS ( FILTER ( _Avert, '_DocModel'[Sorte] = \"Mesures\" ) ),\n                \"Informations\", COUNTROWS ( FILTER ( _Info, '_DocModel'[Sorte] = \"Mesures\" ) ) )\n            & DocModel.CarteKpi ( DocModel.Icone ( \"colonne\" ), \"Colonnes\",\n                COUNTROWS ( FILTER ( _V, '_DocModel'[Sorte] = \"Colonnes\" ) ),\n                \"Avertissements\", COUNTROWS ( FILTER ( _Avert, '_DocModel'[Sorte] = \"Colonnes\" ) ),\n                \"Informations\", COUNTROWS ( FILTER ( _Info, '_DocModel'[Sorte] = \"Colonnes\" ) ) )\n            & DocModel.CarteKpi ( DocModel.Icone ( \"table\" ), \"Tables\",\n                COUNTROWS ( FILTER ( _V, '_DocModel'[Sorte] = \"Tables\" ) ),\n                \"Avertissements\", COUNTROWS ( FILTER ( _Avert, '_DocModel'[Sorte] = \"Tables\" ) ),\n                \"Informations\", COUNTROWS ( FILTER ( _Info, '_DocModel'[Sorte] = \"Tables\" ) ) )\n            & DocModel.CarteKpi ( DocModel.Icone ( \"relation\" ), \"Relations\",\n                COUNTROWS ( FILTER ( _V, '_DocModel'[Sorte] = \"Relations\" ) ),\n                \"Avertissements\", COUNTROWS ( FILTER ( _Avert, '_DocModel'[Sorte] = \"Relations\" ) ),\n                \"Informations\", COUNTROWS ( FILTER ( _Info, '_DocModel'[Sorte] = \"Relations\" ) ) )\n        & \"<\/div>\"\n    VAR _Fiches =\n        CONCATENATEX (\n            _Regles,\n            VAR _Regle = '_DocModel'[Nom]\n            VAR _Categorie = '_DocModel'[Sorte]\n            VAR _Lignes = FILTER ( _V, '_DocModel'[Nom] = _Regle && '_DocModel'[Sorte] = _Categorie )\n            VAR _Liste =\n                CONCATENATEX (\n                    _Lignes,\n                    \"<div class='dm-list-row bp2'>\"\n                        & \"<div class='dm-list-meta'>\" & DocModel.Echap ( '_DocModel'[Table] ) & \"<\/div>\"\n                        & \"<div class='dm-list-name'>\" & DocModel.Echap ( '_DocModel'[Source] ) & \"<\/div>\"\n                    & \"<\/div>\",\n                    \"\",\n                    '_DocModel'[Table], ASC,\n                    '_DocModel'[Source], ASC\n                )\n            RETURN\n                DocModel.CarteRegle (\n                    _Regle,\n                    '_DocModel'[Sorte],\n                    '_DocModel'[Format],\n                    '_DocModel'[Description],\n                    COUNTROWS ( _Lignes ),\n                    _Liste\n                ),\n            \"\",\n            '_DocModel'[Format], ASC,\n            '_DocModel'[Nom], ASC\n        )\n    RETURN\n        DocModel.Cadre (\n            \"Bonnes pratiques • Score \" & DocModel.Score () & \" / 100\",\n            DocModel.PanneauScore (\n                \"Score de qualité du modèle\",\n                DocModel.FormatNombre ( _NbAvert + _NbInfo ) & \" points relevés sur \" & DocModel.FormatNombre ( _NbRegles )\n                    & IF ( _NbRegles > 1, \" règles\", \" règle\" )\n                    & \" · calculé le \" & FORMAT ( _CalculeLe, \"dd/mm/yyyy\" ) & \" à \" & FORMAT ( _CalculeLe, \"hh:nn\" )\n                    & \". Le score est la moyenne des taux de respect de chaque règle, les avertissements comptant triple.\",\n                _NbAvert,\n                _NbInfo\n            )\n                & _Kpi\n                & DocModel.EnteteSection (\n                    \"Règles\",\n                    \"Une fiche par règle non respectée, avertissements d'abord. Déplie une fiche pour voir les objets concernés.\"\n                )\n                & IF (\n                    _NbAvert + _NbInfo = 0,\n                    \"<div class='dm-empty dm-empty-ok'>Aucun point relevé : le modèle respecte toutes les règles.<\/div>\",\n                    _Fiches\n                )\n        )",
+   "u": [
+    "DocModel.Cadre",
+    "DocModel.CarteKpi",
+    "DocModel.CarteRegle",
+    "DocModel.Echap",
+    "DocModel.EnteteSection",
+    "DocModel.FormatNombre",
+    "DocModel.Icone",
+    "DocModel.PanneauScore",
+    "DocModel.ReglesVisibles",
+    "DocModel.Score"
+   ]
   },
   {
    "n": "DocModel.VueAccueil",
@@ -1003,7 +1114,17 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.VueAccueil ()",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.VueAccueil =\n    () =>\n    VAR _T = FILTER ( '_DocModel', '_DocModel'[Type] = \"Table\" )\n    VAR _C = FILTER ( '_DocModel', '_DocModel'[Type] = \"Colonne\" )\n    VAR _M = FILTER ( '_DocModel', '_DocModel'[Type] = \"Mesure\" )\n    VAR _R = FILTER ( '_DocModel', '_DocModel'[Type] = \"Relation\" )\n    VAR _NbT = COUNTROWS ( _T ) + 0\n    VAR _NbC = COUNTROWS ( _C ) + 0\n    VAR _NbM = COUNTROWS ( _M ) + 0\n    VAR _NbR = COUNTROWS ( _R ) + 0\n    VAR _DocT = COUNTROWS ( FILTER ( _T, '_DocModel'[Documente] ) ) + 0\n    VAR _DocC = COUNTROWS ( FILTER ( _C, '_DocModel'[Documente] ) ) + 0\n    VAR _DocM = COUNTROWS ( FILTER ( _M, '_DocModel'[Documente] ) ) + 0\n    VAR _Taux = DIVIDE ( _DocT + _DocC + _DocM, _NbT + _NbC + _NbM, 0 )\n    VAR _CalculeLe = CALCULATE ( MAX ( '_DocModel'[CalculeLe] ), REMOVEFILTERS ( '_DocModel' ) )\n    VAR _V = DocModel.ReglesVisibles ()\n    VAR _NbAvert = COUNTROWS ( FILTER ( _V, '_DocModel'[Format] = \"Avertissement\" ) ) + 0\n    VAR _NbInfo = COUNTROWS ( FILTER ( _V, '_DocModel'[Format] = \"Info\" ) ) + 0\n    VAR _Hero =\n        DocModel.PanneauScore (\n            \"Vue d’ensemble du modèle\",\n            \"Documenté à \" & FORMAT ( _Taux, \"0 %\" )\n                & \" · données calculées le \" & FORMAT ( _CalculeLe, \"dd/mm/yyyy\" ) & \" à \" & FORMAT ( _CalculeLe, \"hh:nn\" )\n                & \". Le score de bonnes pratiques est détaillé dans la page du même nom : les onglets ci-dessus donnent accès au détail du modèle.\",\n            _NbAvert,\n            _NbInfo\n        )\n    VAR _Kpi =\n        \"<div class='dm-grid'>\"\n            & DocModel.CarteKpi ( DocModel.Icone ( \"table\" ), \"Tables\", _NbT,\n                \"Calculées\", COUNTROWS ( FILTER ( _T, '_DocModel'[Sorte] = \"Table calculée\" ) ),\n                \"Masquées\", COUNTROWS ( FILTER ( _T, '_DocModel'[Masque] ) ) )\n            & DocModel.CarteKpi ( DocModel.Icone ( \"colonne\" ), \"Colonnes\", _NbC,\n                \"Calculées\", COUNTROWS ( FILTER ( _C, '_DocModel'[Sorte] = \"Colonne calculée\" ) ),\n                \"Masquées\", COUNTROWS ( FILTER ( _C, '_DocModel'[Masque] ) ) )\n            & DocModel.CarteKpi ( DocModel.Icone ( \"mesure\" ), \"Mesures\", _NbM,\n                \"Masquées\", COUNTROWS ( FILTER ( _M, '_DocModel'[Masque] ) ),\n                \"En erreur\", COUNTROWS ( FILTER ( _M, NOT ( LOWER ( TRIM ( '_DocModel'[Etat] ) ) IN { \"\", \"ready\", \"valid\" } ) ) ) )\n            & DocModel.CarteKpi ( DocModel.Icone ( \"relation\" ), \"Relations\", _NbR,\n                \"Actives\", COUNTROWS ( FILTER ( _R, '_DocModel'[Actif] ) ),\n                \"Inactives\", COUNTROWS ( FILTER ( _R, NOT '_DocModel'[Actif] ) ) )\n        & \"<\/div>\"\n    VAR _Couverture =\n        \"<div class='dm-doc-grid'>\"\n            & DocModel.Compteur ( \"Documentation tables\", DocModel.FormatNombre ( _DocT ) & \" / \" & DocModel.FormatNombre ( _NbT ), \"Tables avec description renseignée\" )\n            & DocModel.Compteur ( \"Documentation colonnes\", DocModel.FormatNombre ( _DocC ) & \" / \" & DocModel.FormatNombre ( _NbC ), \"Colonnes avec description renseignée\" )\n            & DocModel.Compteur ( \"Documentation mesures\", DocModel.FormatNombre ( _DocM ) & \" / \" & DocModel.FormatNombre ( _NbM ), \"Mesures avec description renseignée\" )\n            & DocModel.Compteur ( \"Couverture globale\", FORMAT ( _Taux, \"0 %\" ), \"Tables, colonnes et mesures documentées\" )\n        & \"<\/div>\"\n    RETURN\n        DocModel.Cadre ( \"Accueil\", _Hero & _Kpi & _Couverture )",
+   "u": [
+    "DocModel.Cadre",
+    "DocModel.CarteKpi",
+    "DocModel.Compteur",
+    "DocModel.FormatNombre",
+    "DocModel.Icone",
+    "DocModel.PanneauScore",
+    "DocModel.ReglesVisibles"
+   ]
   },
   {
    "n": "DocModel.VueTables",
@@ -1022,7 +1143,29 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.VueTables ( \"Simple\" )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.VueTables =\n    ( choixVue : STRING ) =>\n    VAR _Mode = choixVue\n    VAR _Max = 500\n    VAR _Tout = CALCULATETABLE ( '_DocModel', REMOVEFILTERS ( '_DocModel' ) )\n    VAR _Sel = FILTER ( '_DocModel', '_DocModel'[Type] = \"Table\" )\n    VAR _Nb = COUNTROWS ( _Sel ) + 0\n    VAR _Kpi =\n        \"<div class='dm-doc-grid'>\"\n            & DocModel.Compteur ( \"Tables\", DocModel.FormatNombre ( _Nb ), \"Nombre de tables\" )\n            & DocModel.Compteur ( \"Calculées\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Sorte] = \"Table calculée\" ) ) ), \"Tables créées par DAX\" )\n            & DocModel.Compteur ( \"Masquées\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Masque] ) ) ), \"Tables masquées dans le volet\" )\n            & DocModel.Compteur ( \"Documentées\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Documente] ) ) ) & \" / \" & DocModel.FormatNombre ( _Nb ), \"Tables avec description\" )\n        & \"<\/div>\"\n    VAR _Lignes =\n        CONCATENATEX (\n            TOPN ( _Max, _Sel, '_DocModel'[NomComplet], ASC ),\n            VAR _Table = '_DocModel'[Table]\n            VAR _NbCol = COUNTROWS ( FILTER ( _Tout, '_DocModel'[Type] = \"Colonne\" && '_DocModel'[Table] = _Table ) ) + 0\n            VAR _NbMes = COUNTROWS ( FILTER ( _Tout, '_DocModel'[Type] = \"Mesure\" && '_DocModel'[Table] = _Table ) ) + 0\n            VAR _Variante = DocModel.VarianteSorte ( '_DocModel'[Sorte] )\n            RETURN\n                IF (\n                    _Mode = \"Simple\",\n                    DocModel.LigneListe (\n                        DocModel.Echap ( _Table ),\n                        DocModel.BadgeMini ( '_DocModel'[Sorte], _Variante, \"Nature de la table\" )\n                            & IF ( '_DocModel'[Masque], \" \" & DocModel.BadgeMini ( \"Masquée\", \"gray\", \"Table masquée dans le volet des champs\" ) ),\n                        DocModel.TexteDescription ( '_DocModel'[Description] ),\n                        DocModel.BadgeMini ( _NbCol & \" col.\", \"gray\", \"Nombre de colonnes\" ) & \" \"\n                            & DocModel.BadgeMini ( _NbMes & \" mes.\", \"blue\", \"Nombre de mesures\" )\n                            & DocModel.BadgePoints ( '_DocModel'[NomComplet] )\n                    ),\n                    DocModel.Fiche (\n                        _Table,\n                        '_DocModel'[Sorte],\n                        DocModel.Puce ( IF ( '_DocModel'[Format] = \"\", \"Stockage inconnu\", '_DocModel'[Format] ), \"blue\", \"Mode de stockage\" ),\n                        DocModel.Puce ( \"Masquée : \" & DocModel.OuiNon ( '_DocModel'[Masque] ), \"\", \"Table masquée dans le volet des champs\" )\n                            & DocModel.Puce ( _NbCol & \" colonnes\", \"cyan\" )\n                            & DocModel.Puce ( _NbMes & \" mesures\", \"green\" )\n                            & IF ( LEN ( '_DocModel'[Expression] ) > 0, DocModel.Puce ( \"Expression DAX\", \"amber\", \"Table calculée par DAX\" ) )\n                            & DocModel.PucePoints ( '_DocModel'[NomComplet] ),\n                        TRUE (),\n                        '_DocModel'[Description],\n                        DocModel.CarteMeta ( \"Nature\", '_DocModel'[Sorte] )\n                            & DocModel.CarteMeta ( \"Stockage\", '_DocModel'[Format], \"Non renseigné\" )\n                            & DocModel.CarteMeta ( \"Catégorie\", '_DocModel'[Source] ),\n                        DocModel.BlocCode ( \"Expression DAX (table calculée)\", '_DocModel'[Expression] )\n                    )\n                ),\n            \"\",\n            '_DocModel'[NomComplet], ASC\n        )\n    VAR _Corps =\n        IF (\n            _Mode = \"Simple\",\n            DocModel.ListeSimple ( \"Table\", \"Nature\", \"Description\", \"Contenu\", _Lignes ),\n            DocModel.SiVide ( _Lignes, _Lignes )\n        )\n    RETURN\n        DocModel.Cadre (\n            \"Tables • Vue \" & LOWER ( _Mode ),\n            DocModel.EnteteSection (\n                \"Tables\",\n                IF ( _Mode = \"Simple\",\n                    \"Vue simple : une ligne par table avec sa nature, sa description et son contenu.\",\n                    \"Vue détaillée : une fiche par table avec ses propriétés et son expression DAX.\" )\n            )\n                & _Kpi\n                & DocModel.Limite ( _Nb, _Max )\n                & _Corps\n        )",
+   "u": [
+    "DocModel.BadgeMini",
+    "DocModel.BadgePoints",
+    "DocModel.BlocCode",
+    "DocModel.Cadre",
+    "DocModel.CarteMeta",
+    "DocModel.Compteur",
+    "DocModel.Echap",
+    "DocModel.EnteteSection",
+    "DocModel.Fiche",
+    "DocModel.FormatNombre",
+    "DocModel.LigneListe",
+    "DocModel.Limite",
+    "DocModel.ListeSimple",
+    "DocModel.OuiNon",
+    "DocModel.Puce",
+    "DocModel.PucePoints",
+    "DocModel.SiVide",
+    "DocModel.TexteDescription",
+    "DocModel.VarianteSorte"
+   ]
   },
   {
    "n": "DocModel.VueColonnes",
@@ -1041,7 +1184,28 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.VueColonnes ( \"Détaillée\" )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.VueColonnes =\n    ( choixVue : STRING ) =>\n    VAR _Mode = choixVue\n    VAR _Max = 1500\n    VAR _Sel = FILTER ( '_DocModel', '_DocModel'[Type] = \"Colonne\" )\n    VAR _Nb = COUNTROWS ( _Sel ) + 0\n    VAR _Kpi =\n        \"<div class='dm-doc-grid'>\"\n            & DocModel.Compteur ( \"Colonnes\", DocModel.FormatNombre ( _Nb ), \"Nombre de colonnes\" )\n            & DocModel.Compteur ( \"Calculées\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Sorte] = \"Colonne calculée\" ) ) ), \"Colonnes créées par DAX\" )\n            & DocModel.Compteur ( \"Masquées\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Masque] ) ) ), \"Colonnes masquées dans le volet\" )\n            & DocModel.Compteur ( \"Documentées\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Documente] ) ) ) & \" / \" & DocModel.FormatNombre ( _Nb ), \"Colonnes avec description\" )\n        & \"<\/div>\"\n    VAR _Lignes =\n        CONCATENATEX (\n            TOPN ( _Max, _Sel, '_DocModel'[NomComplet], ASC ),\n            VAR _Expr = '_DocModel'[Expression]\n            RETURN\n                IF (\n                    _Mode = \"Simple\",\n                    DocModel.LigneListe (\n                        DocModel.Echap ( '_DocModel'[NomComplet] ),\n                        DocModel.BadgeMini ( '_DocModel'[Format], \"blue\", \"Type de données de la colonne\" )\n                            & IF ( '_DocModel'[Cle], \" \" & DocModel.BadgeMini ( \"Clé\", \"green\", \"Colonne marquée comme clé\" ) ),\n                        DocModel.TexteDescription ( '_DocModel'[Description] ),\n                        DocModel.BadgeMini ( \"Nullable : \" & DocModel.OuiNon ( '_DocModel'[Nullable] ), \"gray\" )\n                            & IF ( '_DocModel'[Masque], \" \" & DocModel.BadgeMini ( \"Masquée\", \"gray\", \"Colonne masquée dans le volet des champs\" ) )\n                            & IF ( LEN ( _Expr ) > 0, \" \" & DocModel.BadgeMini ( \"DAX\", \"amber\", _Expr ) )\n                            & DocModel.BadgePoints ( '_DocModel'[NomComplet] )\n                    ),\n                    DocModel.Fiche (\n                        '_DocModel'[NomComplet],\n                        '_DocModel'[Sorte],\n                        DocModel.Puce ( '_DocModel'[Format], \"blue\", \"Type de données de la colonne\" ),\n                        DocModel.Puce ( \"Masquée : \" & DocModel.OuiNon ( '_DocModel'[Masque] ), \"\", \"Colonne masquée dans le volet des champs\" )\n                            & DocModel.Puce ( \"Nullable : \" & DocModel.OuiNon ( '_DocModel'[Nullable] ) )\n                            & DocModel.Puce ( \"Clé : \" & DocModel.OuiNon ( '_DocModel'[Cle] ), \"green\", \"Colonne marquée comme clé\" )\n                            & IF ( LEN ( _Expr ) > 0, DocModel.Puce ( \"Expression DAX\", \"amber\", \"Colonne calculée par DAX\" ) )\n                            & DocModel.PucePoints ( '_DocModel'[NomComplet] ),\n                        TRUE (),\n                        '_DocModel'[Description],\n                        DocModel.CarteMeta ( \"Colonne source\", '_DocModel'[Source], \"N/A\" )\n                            & DocModel.CarteMeta ( \"Dossier d'affichage\", '_DocModel'[Dossier] )\n                            & DocModel.CarteMeta ( \"Visible\", IF ( '_DocModel'[Masque], \"Non\", \"Oui\" ) ),\n                        DocModel.BlocCode ( \"Expression DAX (colonne calculée)\", _Expr )\n                    )\n                ),\n            \"\",\n            '_DocModel'[NomComplet], ASC\n        )\n    VAR _Corps =\n        IF (\n            _Mode = \"Simple\",\n            DocModel.ListeSimple ( \"Colonne\", \"Type\", \"Description\", \"Nullable / DAX\", _Lignes ),\n            DocModel.SiVide ( _Lignes, _Lignes )\n        )\n    RETURN\n        DocModel.Cadre (\n            \"Colonnes • Vue \" & LOWER ( _Mode ),\n            DocModel.EnteteSection (\n                \"Colonnes\",\n                IF ( _Mode = \"Simple\",\n                    \"Vue simple : vue tabulaire compacte, formule DAX en info-bulle.\",\n                    \"Vue détaillée : une fiche par colonne avec ses propriétés techniques.\" )\n            )\n                & _Kpi\n                & DocModel.Limite ( _Nb, _Max )\n                & _Corps\n        )",
+   "u": [
+    "DocModel.BadgeMini",
+    "DocModel.BadgePoints",
+    "DocModel.BlocCode",
+    "DocModel.Cadre",
+    "DocModel.CarteMeta",
+    "DocModel.Compteur",
+    "DocModel.Echap",
+    "DocModel.EnteteSection",
+    "DocModel.Fiche",
+    "DocModel.FormatNombre",
+    "DocModel.LigneListe",
+    "DocModel.Limite",
+    "DocModel.ListeSimple",
+    "DocModel.OuiNon",
+    "DocModel.Puce",
+    "DocModel.PucePoints",
+    "DocModel.SiVide",
+    "DocModel.TexteDescription"
+   ]
   },
   {
    "n": "DocModel.VueMesures",
@@ -1060,7 +1224,28 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.VueMesures ( \"Simple\" )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.VueMesures =\n    ( choixVue : STRING ) =>\n    VAR _Mode = choixVue\n    VAR _Max = 1500\n    VAR _Sel = FILTER ( '_DocModel', '_DocModel'[Type] = \"Mesure\" )\n    VAR _Nb = COUNTROWS ( _Sel ) + 0\n    VAR _NbErreur = COUNTROWS ( FILTER ( _Sel, NOT ( LOWER ( TRIM ( '_DocModel'[Etat] ) ) IN { \"\", \"ready\", \"valid\" } ) ) ) + 0\n    VAR _Kpi =\n        \"<div class='dm-doc-grid'>\"\n            & DocModel.Compteur ( \"Mesures\", DocModel.FormatNombre ( _Nb ), \"Nombre de mesures\" )\n            & DocModel.Compteur ( \"Masquées\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Masque] ) ) ), \"Mesures masquées dans le volet\" )\n            & DocModel.Compteur ( \"En erreur\", DocModel.FormatNombre ( _NbErreur ), \"Mesures non prêtes ou invalides\" )\n            & DocModel.Compteur ( \"Documentées\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Documente] ) ) ) & \" / \" & DocModel.FormatNombre ( _Nb ), \"Mesures avec description\" )\n        & \"<\/div>\"\n    VAR _Lignes =\n        CONCATENATEX (\n            TOPN ( _Max, _Sel, '_DocModel'[NomComplet], ASC ),\n            VAR _Etat = IF ( '_DocModel'[Etat] = \"\", \"N/A\", '_DocModel'[Etat] )\n            VAR _EnErreur = NOT ( LOWER ( TRIM ( '_DocModel'[Etat] ) ) IN { \"\", \"ready\", \"valid\" } )\n            RETURN\n                IF (\n                    _Mode = \"Simple\",\n                    DocModel.LigneListe (\n                        DocModel.Echap ( '_DocModel'[NomComplet] ),\n                        DocModel.BadgeMini ( _Etat, IF ( _EnErreur, \"amber\", \"blue\" ), \"État de la mesure dans le modèle\" )\n                            & IF ( '_DocModel'[Masque], \" \" & DocModel.BadgeMini ( \"Masquée\", \"gray\", \"Mesure masquée dans le volet des champs\" ) ),\n                        DocModel.TexteDescription ( '_DocModel'[Description] ),\n                        DocModel.BadgeMini ( \"DAX\", \"amber\", '_DocModel'[Expression] )\n                            & DocModel.BadgePoints ( '_DocModel'[NomComplet] )\n                    ),\n                    DocModel.Fiche (\n                        '_DocModel'[NomComplet],\n                        \"Mesure de la table \" & '_DocModel'[Table],\n                        DocModel.Puce ( _Etat, IF ( _EnErreur, \"amber\", \"blue\" ), \"État de la mesure dans le modèle\" ),\n                        DocModel.Puce ( \"Masquée : \" & DocModel.OuiNon ( '_DocModel'[Masque] ), \"\", \"Mesure masquée dans le volet des champs\" )\n                            & IF ( LEN ( '_DocModel'[Format] ) > 0, DocModel.Puce ( \"Format\", \"green\", '_DocModel'[Format] ) )\n                            & DocModel.Puce ( \"Expression DAX\", \"amber\" )\n                            & DocModel.PucePoints ( '_DocModel'[NomComplet] ),\n                        TRUE (),\n                        '_DocModel'[Description],\n                        DocModel.CarteMeta ( \"Table\", '_DocModel'[Table] )\n                            & DocModel.CarteMeta ( \"Dossier d'affichage\", '_DocModel'[Dossier] )\n                            & DocModel.CarteMeta ( \"Format\", '_DocModel'[Format], \"Non renseigné\" ),\n                        DocModel.BlocCode ( \"Expression DAX\", '_DocModel'[Expression] )\n                    )\n                ),\n            \"\",\n            '_DocModel'[NomComplet], ASC\n        )\n    VAR _Corps =\n        IF (\n            _Mode = \"Simple\",\n            DocModel.ListeSimple ( \"Mesure\", \"État\", \"Description\", \"DAX\", _Lignes ),\n            DocModel.SiVide ( _Lignes, _Lignes )\n        )\n    RETURN\n        DocModel.Cadre (\n            \"Mesures • Vue \" & LOWER ( _Mode ),\n            DocModel.EnteteSection (\n                \"Mesures\",\n                IF ( _Mode = \"Simple\",\n                    \"Vue simple : vue tabulaire compacte, formule DAX en info-bulle.\",\n                    \"Vue détaillée : une fiche par mesure avec ses métadonnées et sa formule.\" )\n            )\n                & _Kpi\n                & DocModel.Limite ( _Nb, _Max )\n                & _Corps\n        )",
+   "u": [
+    "DocModel.BadgeMini",
+    "DocModel.BadgePoints",
+    "DocModel.BlocCode",
+    "DocModel.Cadre",
+    "DocModel.CarteMeta",
+    "DocModel.Compteur",
+    "DocModel.Echap",
+    "DocModel.EnteteSection",
+    "DocModel.Fiche",
+    "DocModel.FormatNombre",
+    "DocModel.LigneListe",
+    "DocModel.Limite",
+    "DocModel.ListeSimple",
+    "DocModel.OuiNon",
+    "DocModel.Puce",
+    "DocModel.PucePoints",
+    "DocModel.SiVide",
+    "DocModel.TexteDescription"
+   ]
   },
   {
    "n": "DocModel.VueRelations",
@@ -1079,7 +1264,25 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.VueRelations ( \"Détaillée\" )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.VueRelations =\n    ( choixVue : STRING ) =>\n    VAR _Mode = choixVue\n    VAR _Max = 500\n    VAR _Sel = FILTER ( '_DocModel', '_DocModel'[Type] = \"Relation\" )\n    VAR _Nb = COUNTROWS ( _Sel ) + 0\n    VAR _Kpi =\n        \"<div class='dm-doc-grid'>\"\n            & DocModel.Compteur ( \"Relations\", DocModel.FormatNombre ( _Nb ), \"Nombre de relations\" )\n            & DocModel.Compteur ( \"Actives\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Actif] ) ) ), \"Relations utilisées par défaut\" )\n            & DocModel.Compteur ( \"Inactives\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, NOT '_DocModel'[Actif] ) ) ), \"À activer avec USERELATIONSHIP\" )\n            & DocModel.Compteur ( \"Bidirectionnelles\", DocModel.FormatNombre ( COUNTROWS ( FILTER ( _Sel, '_DocModel'[Source] = \"Filtre bidirectionnel\" ) ) ), \"Filtre dans les deux sens\" )\n        & \"<\/div>\"\n    VAR _Lignes =\n        CONCATENATEX (\n            TOPN ( _Max, _Sel, '_DocModel'[NomComplet], ASC ),\n            VAR _Actif = IF ( '_DocModel'[Actif], \"Active\", \"Inactive\" )\n            RETURN\n                IF (\n                    _Mode = \"Simple\",\n                    DocModel.LigneListe (\n                        DocModel.Echap ( '_DocModel'[NomComplet] ),\n                        DocModel.BadgeMini ( '_DocModel'[Source], IF ( '_DocModel'[Source] = \"Filtre bidirectionnel\", \"amber\", \"blue\" ), \"Sens du filtre croisé\" ),\n                        DocModel.Echap ( '_DocModel'[Format] ),\n                        DocModel.BadgeMini (\n                            _Actif,\n                            IF ( '_DocModel'[Actif], \"green\", \"gray\" ),\n                            \"Sécurité : \" & '_DocModel'[Securite]\n                        )\n                            & DocModel.BadgePoints ( '_DocModel'[NomComplet] )\n                    ),\n                    DocModel.Fiche (\n                        '_DocModel'[NomComplet],\n                        '_DocModel'[Format],\n                        DocModel.Puce ( _Actif, IF ( '_DocModel'[Actif], \"green\", \"\" ), \"Relation utilisée par défaut ou non\" ),\n                        DocModel.Puce ( '_DocModel'[Source], IF ( '_DocModel'[Source] = \"Filtre bidirectionnel\", \"amber\", \"blue\" ), \"Sens du filtre croisé\" )\n                            & DocModel.Puce ( \"Sécurité : \" & '_DocModel'[Securite], \"\", \"Propagation des filtres de sécurité (RLS)\" )\n                            & DocModel.Puce ( '_DocModel'[Format], \"cyan\", \"Cardinalité de la relation\" )\n                            & DocModel.PucePoints ( '_DocModel'[NomComplet] ),\n                        FALSE (),\n                        \"\",\n                        DocModel.CarteMeta ( \"De\", '_DocModel'[De] )\n                            & DocModel.CarteMeta ( \"Vers\", '_DocModel'[Vers] )\n                            & DocModel.CarteMeta ( \"Cardinalité\", '_DocModel'[Format] ),\n                        \"\"\n                    )\n                ),\n            \"\",\n            '_DocModel'[NomComplet], ASC\n        )\n    VAR _Corps =\n        IF (\n            _Mode = \"Simple\",\n            DocModel.ListeSimple ( \"Relation\", \"Filtre croisé\", \"Cardinalité\", \"Statut\", _Lignes ),\n            DocModel.SiVide ( _Lignes, _Lignes )\n        )\n    RETURN\n        DocModel.Cadre (\n            \"Relations • Vue \" & LOWER ( _Mode ),\n            DocModel.EnteteSection (\n                \"Relations\",\n                IF ( _Mode = \"Simple\",\n                    \"Vue simple : vue tabulaire compacte, sécurité en info-bulle.\",\n                    \"Vue détaillée : une fiche par relation avec ses colonnes et ses propriétés.\" )\n            )\n                & _Kpi\n                & DocModel.Limite ( _Nb, _Max )\n                & _Corps\n        )",
+   "u": [
+    "DocModel.BadgeMini",
+    "DocModel.BadgePoints",
+    "DocModel.Cadre",
+    "DocModel.CarteMeta",
+    "DocModel.Compteur",
+    "DocModel.Echap",
+    "DocModel.EnteteSection",
+    "DocModel.Fiche",
+    "DocModel.FormatNombre",
+    "DocModel.LigneListe",
+    "DocModel.Limite",
+    "DocModel.ListeSimple",
+    "DocModel.Puce",
+    "DocModel.PucePoints",
+    "DocModel.SiVide"
+   ]
   },
   {
    "n": "DocModel.VueNavigation",
@@ -1096,7 +1299,18 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
     "Visuel HTML Content",
     "Un seul visuel"
    ],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.VueNavigation =\n    () =>\n    VAR _Pages =\n        {\n            ( 0, \"Accueil\", DocModel.VueAccueil (), \"\" ),\n            ( 1, \"Tables\", DocModel.VueTables ( \"Détaillée\" ), DocModel.VueTables ( \"Simple\" ) ),\n            ( 2, \"Colonnes\", DocModel.VueColonnes ( \"Détaillée\" ), DocModel.VueColonnes ( \"Simple\" ) ),\n            ( 3, \"Mesures\", DocModel.VueMesures ( \"Détaillée\" ), DocModel.VueMesures ( \"Simple\" ) ),\n            ( 4, \"Relations\", DocModel.VueRelations ( \"Détaillée\" ), DocModel.VueRelations ( \"Simple\" ) ),\n            ( 5, \"Bonnes pratiques\", DocModel.VueBonnesPratiques (), \"\" )\n        }\n    VAR _Nb = COUNTROWS ( _Pages )\n    RETURN\n        \"<style>\" & DocModel.FeuilleStyle () & \"<\/style>\"\n        & \"<div class='dm-nav'>\"\n            & CONCATENATEX (\n                _Pages,\n                \"<div class='dm-onglet dm-onglet-\" & [Value1] & \"' tabindex='0'>\"\n                    & \"<div class='dm-tab' style='left: calc(15px + \" & [Value1] & \" * (100% - 230px) / \" & _Nb\n                    & \"); width: calc((100% - 230px) / \" & _Nb & \" - 6px);'>\" & DocModel.Echap ( [Value2] ) & \"<\/div>\"\n                    & \"<div class='dm-page'>\"\n                    & IF (\n                        [Value4] = \"\",\n                        [Value3],\n                        \"<div class='dm-vue dm-vue-detail' tabindex='0'>\"\n                            & \"<div class='dm-mode-btn dm-mode-detail'>Détaillée<\/div>\"\n                            & \"<div class='dm-vue-page'>\" & [Value3] & \"<\/div>\"\n                        & \"<\/div>\"\n                        & \"<div class='dm-vue dm-vue-simple' tabindex='0'>\"\n                            & \"<div class='dm-mode-btn dm-mode-simple'>Simple<\/div>\"\n                            & \"<div class='dm-vue-page'>\" & [Value4] & \"<\/div>\"\n                        & \"<\/div>\"\n                    )\n                    & \"<\/div>\"\n                & \"<\/div>\",\n                \"\",\n                [Value1], ASC\n            )\n        & \"<\/div>\"",
+   "u": [
+    "DocModel.Echap",
+    "DocModel.FeuilleStyle",
+    "DocModel.VueAccueil",
+    "DocModel.VueBonnesPratiques",
+    "DocModel.VueColonnes",
+    "DocModel.VueMesures",
+    "DocModel.VueRelations",
+    "DocModel.VueTables"
+   ]
   },
   {
    "n": "DocModel.FeuilleStyle",
@@ -1110,7 +1324,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "\"<style>\" & DocModel.FeuilleStyle () & \"<\/style>\"",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.FeuilleStyle =\n    () =>\n    \"\n    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }\n    #htmlContent { width: 100%; height: 100%; font-family: Segoe UI, Arial, sans-serif; color: #1F2937; background: #F5F7FB; overflow: hidden; position: relative; }\n    .htmlViewerEntry { width: 100%; height: 100%; overflow: hidden; position: relative; }\n\n    /* Structure : bandeau fixe + cadre des onglets + zone qui défile */\n    .dm-shell { position: absolute; inset: 0; overflow: hidden; background: #F5F7FB; }\n    .dm-fixed { position: absolute; top: 0; left: 0; right: 0; height: 162px; z-index: 10; background: #F5F7FB; }\n    .dm-scroll { position: absolute; top: 162px; left: 0; right: 0; bottom: 0; overflow-y: auto; overflow-x: hidden; padding: 5px; box-sizing: border-box; }\n\n    /* Bandeau */\n    .dm-banner { height: 94px; box-sizing: border-box; background: #051B71; color: #FFFFFF; border-radius: 6px; padding: 5px 20px; box-shadow: 0 6px 18px rgba(0,0,0,.10); display: flex; align-items: center; justify-content: space-between; gap: 16px; }\n    .dm-banner-text { min-width: 0; }\n    .dm-banner-meta { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; font-size: 12px; }\n    .dm-banner-date { opacity: .9; white-space: nowrap; }\n    .dm-info { position: relative; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85); display: inline-flex; align-items: center; justify-content: center; font-family: Georgia, 'Times New Roman', serif; font-size: 12px; font-weight: 700; cursor: pointer; outline: none; }\n    .dm-info:focus-within { background: #FFFFFF; color: #051B71; }\n    .dm-info-text { visibility: hidden; opacity: 0; transition: opacity .2s ease, visibility 0s linear .6s; position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); width: 320px; background: #FFFFFF; color: #0F172A; border-radius: 8px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-family: Segoe UI, Arial, sans-serif; font-size: 12px; font-weight: 400; font-style: normal; line-height: 1.45; text-align: left; cursor: default; z-index: 50; }\n    .dm-info-text::after { content: ''; position: absolute; top: 0; bottom: 0; right: -14px; width: 14px; }\n    .dm-info:hover .dm-info-text, .dm-info:focus-within .dm-info-text { visibility: visible; opacity: 1; transition: opacity .2s ease, visibility 0s; }\n    .dm-info-url { color: #051B71; font-weight: 600; word-break: break-all; text-decoration: underline; }\n    .dm-banner-eyebrow { font-size: 10px; opacity: .9; text-transform: uppercase; letter-spacing: .5px; }\n    .dm-banner-title { font-size: 20px; font-weight: 700; margin-top: 2px; line-height: 1.15; }\n    .dm-banner-subtitle { font-size: 12px; opacity: .95; margin-top: 2px; line-height: 1.3; }\n\n    /* Cadre des onglets et des boutons de vue */\n    .dm-slicer-slot-wrap { height: 68px; box-sizing: border-box; padding: 10px 5px 0 5px; background: #F5F7FB; }\n    .dm-slicer-slot { height: 50px; box-sizing: border-box; border-radius: 10px; background: #FFFFFF; border: 1px solid #E5E7EB; box-shadow: 0 2px 8px rgba(15,23,42,.04); }\n\n    /* Accueil */\n    .dm-hero-panel { background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%); border: 1px solid #E5E7EB; border-radius: 10px; padding: 14px 16px; box-shadow: 0 3px 10px rgba(15,23,42,.05); margin-bottom: 12px; }\n    .dm-hero-title { font-size: 20px; font-weight: 700; color: #0F172A; line-height: 1.2; }\n    .dm-hero-subtitle { margin-top: 4px; font-size: 12px; color: #64748B; line-height: 1.45; }\n    .dm-hero-score { display: flex; align-items: center; gap: 18px; }\n    .dm-score { flex: 0 0 auto; width: 84px; height: 84px; box-sizing: border-box; border-radius: 50%; border: 7px solid #8A8886; display: flex; align-items: baseline; justify-content: center; padding-top: 22px; font-size: 26px; font-weight: 700; line-height: 1; }\n    .dm-score span { font-size: 11px; font-weight: 600; margin-left: 1px; opacity: .8; }\n    .dm-chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }\n    .dm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }\n    .dm-kpi-premium { background: linear-gradient(180deg, #FFFFFF 0%, #FBFCFF 100%); border: 1px solid #E5E7EB; border-radius: 10px; padding: 14px 16px; box-shadow: 0 3px 10px rgba(15,23,42,.06); box-sizing: border-box; position: relative; overflow: hidden; min-height: 132px; }\n    .dm-kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n    .dm-kpi-top-left { display: flex; align-items: center; gap: 8px; }\n    .dm-kpi-icon { width: 24px; height: 24px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; background: #EEF2FF; color: #051B71; font-size: 13px; font-weight: 700; flex: 0 0 auto; }\n    .dm-kpi-icon svg { width: 16px; height: 16px; display: block; }\n    .dm-kpi-title { font-size: 11px; color: #64748B; text-transform: uppercase; letter-spacing: .35px; }\n    .dm-kpi-number { font-size: 28px; font-weight: 700; color: #0F172A; margin-top: 6px; line-height: 1; }\n    .dm-kpi-details { margin-top: 10px; display: grid; gap: 6px; }\n    .dm-kpi-detail { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid #F1F5F9; font-size: 11px; }\n    .dm-kpi-detail-label { color: #64748B; }\n    .dm-kpi-detail-value { font-weight: 700; color: #0F172A; }\n\n    /* Compteurs */\n    .dm-doc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }\n    .dm-doc-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 12px 14px; box-shadow: 0 2px 8px rgba(15,23,42,.04); }\n    .dm-doc-title { font-size: 11px; color: #64748B; text-transform: uppercase; letter-spacing: .35px; }\n    .dm-doc-value { font-size: 22px; font-weight: 700; color: #0F172A; margin-top: 4px; }\n    .dm-doc-sub { margin-top: 4px; font-size: 11px; color: #64748B; line-height: 1.35; }\n\n    /* Sections */\n    .dm-section { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 20px 22px; box-shadow: 0 2px 12px rgba(15,23,42,.05); margin-bottom: 16px; box-sizing: border-box; }\n    .dm-section-title { font-size: 26px; font-weight: 700; color: #0F172A; }\n    .dm-section-subtitle { font-size: 13px; color: #64748B; margin-top: 6px; }\n    .dm-muted { color: #94A3B8; }\n    .dm-empty { padding: 24px; text-align: center; color: #64748B; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; }\n    .dm-note { margin-bottom: 12px; padding: 8px 12px; font-size: 12px; color: #92400E; background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; }\n\n    /* Puces */\n    .dm-chip { display: inline-block; font-size: 11px; padding: 5px 9px; border-radius: 999px; background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; }\n    .dm-chip-blue { background: #EEF2FF; border-color: #EEF2FF; color: #3730A3; }\n    .dm-chip-cyan { background: #ECFEFF; border-color: #ECFEFF; color: #155E75; }\n    .dm-chip-green { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }\n    .dm-chip-amber { background: #FFFBEB; border-color: #FDE68A; color: #92400E; }\n\n    /* Code DAX */\n    .dm-code-wrap { margin-top: 14px; }\n    .dm-code-title { font-size: 12px; font-weight: 700; color: #64748B; margin-bottom: 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }\n    .dm-code-aide { font-weight: 400; color: #94A3B8; }\n    .dm-code { margin: 0; background: #0F172A; color: #E2E8F0; padding: 14px; border-radius: 6px; overflow: auto; font-size: 12px; line-height: 1.55; white-space: pre-wrap; border: 1px solid #1E293B; font-family: Consolas, 'Courier New', monospace; -webkit-user-select: all; user-select: all; cursor: text; }\n\n    /* Vue simple */\n    .dm-list { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(15,23,42,.05); margin-bottom: 16px; }\n    .dm-list-header { padding: 10px 12px; border-bottom: 1px solid #E5E7EB; box-sizing: border-box; background: #F8FAFC; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: #475569; }\n    .dm-list-row { padding: 8px 12px; border-bottom: 1px solid #F1F5F9; box-sizing: border-box; background: #FFFFFF; }\n    .dm-list-row:last-child { border-bottom: none; }\n    .dm-list-header.tables4, .dm-list-row.tables4 { display: grid; grid-template-columns: minmax(190px, 1.8fr) minmax(130px, 1fr) minmax(260px, 2.4fr) minmax(150px, 1.2fr); gap: 10px; align-items: center; }\n    .dm-list-name { font-size: 13px; font-weight: 600; color: #0F172A; line-height: 1.25; word-break: break-word; }\n    .dm-list-meta { font-size: 12px; color: #475569; line-height: 1.6; }\n    .dm-list-desc { font-size: 12px; color: #475569; line-height: 1.35; word-break: break-word; }\n    .dm-badge-mini { display: inline-block; font-size: 11px; line-height: 1.1; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }\n    .dm-badge-mini-blue { background: #EEF2FF; color: #3730A3; }\n    .dm-badge-mini-gray { background: #F8FAFC; border: 1px solid #E2E8F0; color: #475569; }\n    .dm-badge-mini-green { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }\n    .dm-badge-mini-amber { background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; }\n\n    /* Vue détaillée */\n    .dm-table-card { background: linear-gradient(180deg, #FFFFFF 0%, #FBFCFF 100%); border: 1px solid #E5E7EB; border-radius: 10px; padding: 18px 20px; box-shadow: 0 3px 12px rgba(15,23,42,.06); margin-bottom: 14px; box-sizing: border-box; position: relative; overflow: hidden; }\n    .dm-table-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }\n    .dm-table-name-block { display: flex; flex-direction: column; gap: 4px; min-width: 0; }\n    .dm-table-name { font-size: 20px; font-weight: 700; color: #0F172A; line-height: 1.2; word-break: break-word; }\n    .dm-table-kind { font-size: 12px; color: #64748B; }\n    .dm-table-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }\n    .dm-table-desc-box { margin-top: 14px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 14px; }\n    .dm-table-desc-title { font-size: 11px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: .35px; margin-bottom: 6px; }\n    .dm-table-desc-text { font-size: 13px; color: #475569; line-height: 1.65; }\n    .dm-table-meta-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }\n    .dm-table-meta-card { background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 8px; padding: 10px 12px; min-width: 0; }\n    .dm-table-meta-label { font-size: 11px; color: #64748B; text-transform: uppercase; letter-spacing: .35px; }\n    .dm-table-meta-value { font-size: 14px; font-weight: 700; color: #0F172A; margin-top: 4px; word-break: break-word; }\n\n    /* Bonnes pratiques */\n    .dm-details { margin-top: 12px; }\n    .dm-details summary { cursor: pointer; font-size: 12px; font-weight: 700; color: #051B71; padding: 4px 0; }\n    .dm-details .dm-list { margin-top: 8px; margin-bottom: 0; }\n    .dm-list-header.bp2, .dm-list-row.bp2 { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(220px, 2.4fr); gap: 10px; align-items: center; }\n    .dm-empty-ok { color: #065F46; background: #ECFDF5; border: 1px solid #A7F3D0; }\n\n    /* Visuel étroit */\n    /* Navigation par onglets (mesure Doc Navigation) */\n    .dm-nav { position: absolute; inset: 0; }\n    .dm-onglet { outline: none; }\n    .dm-page { display: none; position: absolute; inset: 0; }\n    .dm-tab { position: absolute; top: 114px; z-index: 30; height: 30px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: #EEF2FF; color: #051B71; font-size: clamp(10px, 1.1vw, 12px); font-weight: 600; line-height: 30px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }\n    .dm-tab:hover { background: #E0E7FF; }\n    .dm-onglet:focus-within > .dm-page, .dm-nav:not(:focus-within) .dm-onglet-0 > .dm-page { display: block; }\n    .dm-onglet:focus-within > .dm-tab, .dm-nav:not(:focus-within) .dm-onglet-0 > .dm-tab { background: #051B71; color: #FFFFFF; }\n    .dm-vue { outline: none; }\n    .dm-vue-page { display: none; position: absolute; inset: 0; }\n    .dm-vue:focus-within > .dm-vue-page, .dm-page:not(:focus-within) .dm-vue-detail > .dm-vue-page { display: block; }\n    .dm-mode-btn { position: absolute; top: 114px; z-index: 31; width: 92px; height: 30px; box-sizing: border-box; border-radius: 999px; border: 1px solid #E5E7EB; background: #FFFFFF; color: #475569; font-size: clamp(10px, 1.1vw, 12px); font-weight: 600; line-height: 28px; text-align: center; cursor: pointer; }\n    .dm-mode-btn:hover { background: #F8FAFC; }\n    .dm-mode-detail { right: 15px; }\n    .dm-mode-simple { right: 113px; }\n    .dm-vue:focus-within > .dm-mode-btn, .dm-page:not(:focus-within) .dm-vue-detail > .dm-mode-btn { border-color: #051B71; background: #EEF2FF; color: #051B71; }\n\n    @media (max-width: 900px) {\n        .dm-grid, .dm-doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n        .dm-table-meta-grid { grid-template-columns: 1fr; }\n    }\n    \"",
+   "u": []
   },
   {
    "n": "DocModel.Echap",
@@ -1129,7 +1345,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Echap ( texte )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Echap =\n    ( texte : STRING ) =>\n    SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( texte, \"&\", \"&amp;\" ), \"<\", \"&lt;\" ), \">\", \"&gt;\" )",
+   "u": []
   },
   {
    "n": "DocModel.Attr",
@@ -1148,7 +1366,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Attr ( texte )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Attr =\n    ( texte : STRING ) =>\n    VAR _a = SUBSTITUTE ( SUBSTITUTE ( SUBSTITUTE ( texte, \"&\", \"&amp;\" ), \"<\", \"&lt;\" ), \">\", \"&gt;\" )\n    VAR _b = SUBSTITUTE ( SUBSTITUTE ( _a, \"\"\"\", \"&quot;\" ), \"'\", \"&#39;\" )\n    RETURN\n        SUBSTITUTE ( SUBSTITUTE ( _b, UNICHAR ( 10 ), \" \" ), UNICHAR ( 13 ), \" \" )",
+   "u": []
   },
   {
    "n": "DocModel.FormatNombre",
@@ -1167,7 +1387,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.FormatNombre ( valeur )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.FormatNombre =\n    ( valeur : NUMERIC ) =>\n    FORMAT ( COALESCE ( valeur, 0 ), \"#,0\" )",
+   "u": []
   },
   {
    "n": "DocModel.OuiNon",
@@ -1186,7 +1408,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.OuiNon ( valeur )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.OuiNon =\n    ( valeur : BOOLEAN ) =>\n    IF ( valeur, \"Oui\", \"Non\" )",
+   "u": []
   },
   {
    "n": "DocModel.Cadre",
@@ -1209,7 +1433,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Cadre ( sousTitre, contenu )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Cadre =\n    ( sousTitre : STRING, contenu : STRING ) =>\n    VAR _CalculeLe = CALCULATE ( MAX ( '_DocModel'[CalculeLe] ), REMOVEFILTERS ( '_DocModel' ) )\n    VAR _Date = FORMAT ( _CalculeLe, \"dd/mm/yyyy\" )\n    RETURN\n    \"<div class='dm-shell'>\"\n        & \"<div class='dm-fixed'>\"\n            & \"<div class='dm-banner'>\"\n                & \"<div class='dm-banner-text'>\"\n                    & \"<div class='dm-banner-eyebrow'>Data Catalog Interne<\/div>\"\n                    & \"<div class='dm-banner-title'>Documentation du modèle Power BI<\/div>\"\n                    & \"<div class='dm-banner-subtitle'>\" & DocModel.Echap ( sousTitre ) & \"<\/div>\"\n                & \"<\/div>\"\n                & \"<div class='dm-banner-meta'>\"\n                    & \"<span class='dm-banner-date'>Générée le \" & _Date & \"<\/span>\"\n                    & \"<span class='dm-info' tabindex='0'>i\"\n                        & \"<span class='dm-info-text'>Documentation automatique créée par Erwan et Claude et générée le \" & _Date & \".<br>\"\n                        & \"Source disponible sur <a class='dm-info-url' href='https://github.com/erwanbarret/PBI-Doc' target='_blank'>https://github.com/erwanbarret/PBI-Doc<\/a><\/span>\"\n                    & \"<\/span>\"\n                & \"<\/div>\"\n            & \"<\/div>\"\n            & \"<div class='dm-slicer-slot-wrap'><div class='dm-slicer-slot'><\/div><\/div>\"\n        & \"<\/div>\"\n        & \"<div class='dm-scroll'>\" & contenu & \"<\/div>\"\n    & \"<\/div>\"",
+   "u": [
+    "DocModel.Echap"
+   ]
   },
   {
    "n": "DocModel.EnteteSection",
@@ -1232,7 +1460,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.EnteteSection ( titre, sousTitre )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.EnteteSection =\n    ( titre : STRING, sousTitre : STRING ) =>\n    \"<div class='dm-section'>\"\n        & \"<div class='dm-section-title'>\" & DocModel.Echap ( titre ) & \"<\/div>\"\n        & \"<div class='dm-section-subtitle'>\" & DocModel.Echap ( sousTitre ) & \"<\/div>\"\n    & \"<\/div>\"",
+   "u": [
+    "DocModel.Echap"
+   ]
   },
   {
    "n": "DocModel.Icone",
@@ -1251,7 +1483,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Icone ( \"mesure\" )",
    "a": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='#051B71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z'/><path d='M3 10h18'/><path d='M10 3v18'/><\/svg> <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='#051B71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z'/><path d='M12 4v16'/><\/svg> <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='#051B71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z'/><path d='M8 8a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1z'/><path d='M8 14v.01'/><path d='M12 14v.01'/><path d='M16 14v.01'/><path d='M8 17v.01'/><path d='M12 17v.01'/><path d='M16 17v.01'/><\/svg> <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='#051B71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 17h-18'/><path d='M6 10l-3 -3l3 -3'/><path d='M3 7h18'/><path d='M18 20l3 -3l-3 -3'/><\/svg>",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Icone =\n    ( nom : STRING ) =>\n    VAR _Traits =\n        SWITCH (\n            nom,\n            \"table\",\n                \"<path d='M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z'/>\"\n                    & \"<path d='M3 10h18'/><path d='M10 3v18'/>\",\n            \"colonne\",\n                \"<path d='M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z'/>\"\n                    & \"<path d='M12 4v16'/>\",\n            \"mesure\",\n                \"<path d='M4 5a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z'/>\"\n                    & \"<path d='M8 8a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1v1a1 1 0 0 1 -1 1h-6a1 1 0 0 1 -1 -1z'/>\"\n                    & \"<path d='M8 14v.01'/><path d='M12 14v.01'/><path d='M16 14v.01'/>\"\n                    & \"<path d='M8 17v.01'/><path d='M12 17v.01'/><path d='M16 17v.01'/>\",\n            \"relation\",\n                \"<path d='M21 17h-18'/><path d='M6 10l-3 -3l3 -3'/><path d='M3 7h18'/><path d='M18 20l3 -3l-3 -3'/>\",\n            \"\"\n        )\n    RETURN\n        IF (\n            _Traits = \"\",\n            \"\",\n            \"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'>\"\n                & _Traits & \"<\/svg>\"\n        )",
+   "u": []
   },
   {
    "n": "DocModel.CarteKpi",
@@ -1294,7 +1528,12 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.CarteKpi ( icone, titre, valeur, libelle1, valeur1, libelle2, valeur2 )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.CarteKpi =\n    (\n        icone : STRING,\n        titre : STRING,\n        valeur : NUMERIC,\n        libelle1 : STRING,\n        valeur1 : NUMERIC,\n        libelle2 : STRING,\n        valeur2 : NUMERIC\n    ) =>\n    \"<div class='dm-kpi-premium'>\"\n        & \"<div class='dm-kpi-top'><div class='dm-kpi-top-left'>\"\n            & \"<div class='dm-kpi-icon'>\" & icone & \"<\/div>\"\n            & \"<div class='dm-kpi-title'>\" & DocModel.Echap ( titre ) & \"<\/div>\"\n        & \"<\/div><\/div>\"\n        & \"<div class='dm-kpi-number'>\" & DocModel.FormatNombre ( valeur ) & \"<\/div>\"\n        & \"<div class='dm-kpi-details'>\"\n            & \"<div class='dm-kpi-detail'><span class='dm-kpi-detail-label'>\" & DocModel.Echap ( libelle1 )\n            & \"<\/span><span class='dm-kpi-detail-value'>\" & DocModel.FormatNombre ( valeur1 ) & \"<\/span><\/div>\"\n            & \"<div class='dm-kpi-detail'><span class='dm-kpi-detail-label'>\" & DocModel.Echap ( libelle2 )\n            & \"<\/span><span class='dm-kpi-detail-value'>\" & DocModel.FormatNombre ( valeur2 ) & \"<\/span><\/div>\"\n        & \"<\/div>\"\n    & \"<\/div>\"",
+   "u": [
+    "DocModel.Echap",
+    "DocModel.FormatNombre"
+   ]
   },
   {
    "n": "DocModel.Compteur",
@@ -1321,7 +1560,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Compteur ( titre, valeur, sousTitre )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Compteur =\n    ( titre : STRING, valeur : STRING, sousTitre : STRING ) =>\n    \"<div class='dm-doc-card'>\"\n        & \"<div class='dm-doc-title'>\" & DocModel.Echap ( titre ) & \"<\/div>\"\n        & \"<div class='dm-doc-value'>\" & DocModel.Echap ( valeur ) & \"<\/div>\"\n        & \"<div class='dm-doc-sub'>\" & DocModel.Echap ( sousTitre ) & \"<\/div>\"\n    & \"<\/div>\"",
+   "u": [
+    "DocModel.Echap"
+   ]
   },
   {
    "n": "DocModel.BadgeMini",
@@ -1348,7 +1591,12 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.BadgeMini ( texte, variante, infobulle )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.BadgeMini =\n    ( texte : STRING, variante : STRING, infobulle : STRING = \"\" ) =>\n    \"<span class='dm-badge-mini dm-badge-mini-\" & variante & \"' title=\"\"\" & DocModel.Attr ( infobulle ) & \"\"\">\"\n        & DocModel.Echap ( texte )\n    & \"<\/span>\"",
+   "u": [
+    "DocModel.Attr",
+    "DocModel.Echap"
+   ]
   },
   {
    "n": "DocModel.Puce",
@@ -1375,7 +1623,12 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Puce ( texte, variante, infobulle )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Puce =\n    ( texte : STRING, variante : STRING = \"\", infobulle : STRING = \"\" ) =>\n    \"<span class='dm-chip\" & IF ( variante <> \"\", \" dm-chip-\" & variante ) & \"' title=\"\"\" & DocModel.Attr ( infobulle ) & \"\"\">\"\n        & DocModel.Echap ( texte )\n    & \"<\/span>\"",
+   "u": [
+    "DocModel.Attr",
+    "DocModel.Echap"
+   ]
   },
   {
    "n": "DocModel.TexteDescription",
@@ -1394,7 +1647,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.TexteDescription ( texte )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.TexteDescription =\n    ( texte : STRING ) =>\n    IF (\n        LEN ( TRIM ( texte ) ) = 0,\n        \"<span class='dm-muted'>Non renseignée<\/span>\",\n        DocModel.Echap ( texte )\n    )",
+   "u": [
+    "DocModel.Echap"
+   ]
   },
   {
    "n": "DocModel.LigneListe",
@@ -1425,7 +1682,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.LigneListe ( colonne1, colonne2, colonne3, colonne4 )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.LigneListe =\n    ( colonne1 : STRING, colonne2 : STRING, colonne3 : STRING, colonne4 : STRING ) =>\n    \"<div class='dm-list-row tables4'>\"\n        & \"<div class='dm-list-name'>\" & colonne1 & \"<\/div>\"\n        & \"<div class='dm-list-meta'>\" & colonne2 & \"<\/div>\"\n        & \"<div class='dm-list-desc'>\" & colonne3 & \"<\/div>\"\n        & \"<div class='dm-list-meta'>\" & colonne4 & \"<\/div>\"\n    & \"<\/div>\"",
+   "u": []
   },
   {
    "n": "DocModel.ListeSimple",
@@ -1460,7 +1719,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.ListeSimple ( entete1, entete2, entete3, entete4, lignes )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.ListeSimple =\n    ( entete1 : STRING, entete2 : STRING, entete3 : STRING, entete4 : STRING, lignes : STRING ) =>\n    DocModel.SiVide (\n        lignes,\n        \"<div class='dm-list'>\"\n            & \"<div class='dm-list-header tables4'>\"\n                & \"<div>\" & entete1 & \"<\/div><div>\" & entete2 & \"<\/div>\"\n                & \"<div>\" & entete3 & \"<\/div><div>\" & entete4 & \"<\/div>\"\n            & \"<\/div>\"\n            & lignes\n        & \"<\/div>\"\n    )",
+   "u": [
+    "DocModel.SiVide"
+   ]
   },
   {
    "n": "DocModel.CarteMeta",
@@ -1487,7 +1750,12 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.CarteMeta ( libelle, valeur, siVide )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.CarteMeta =\n    ( libelle : STRING, valeur : STRING, siVide : STRING = \"Aucun\" ) =>\n    \"<div class='dm-table-meta-card'>\"\n        & \"<div class='dm-table-meta-label'>\" & DocModel.Echap ( libelle ) & \"<\/div>\"\n        & \"<div class='dm-table-meta-value' title=\"\"\" & DocModel.Attr ( valeur ) & \"\"\">\"\n            & IF ( LEN ( valeur ) = 0, \"<span class='dm-muted'>\" & DocModel.Echap ( siVide ) & \"<\/span>\", DocModel.Echap ( valeur ) )\n        & \"<\/div>\"\n    & \"<\/div>\"",
+   "u": [
+    "DocModel.Attr",
+    "DocModel.Echap"
+   ]
   },
   {
    "n": "DocModel.BlocCode",
@@ -1510,7 +1778,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.BlocCode ( titre, formule )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.BlocCode =\n    ( titre : STRING, formule : STRING ) =>\n    IF (\n        LEN ( formule ) = 0,\n        \"\",\n        \"<div class='dm-code-wrap'>\"\n            & \"<div class='dm-code-title'><span>\" & DocModel.Echap ( titre ) & \"<\/span>\"\n            & \"<span class='dm-code-aide'>Un clic sélectionne tout le code, puis Ctrl+C<\/span><\/div>\"\n            & \"<pre class='dm-code'>\" & DocModel.Echap ( formule ) & \"<\/pre>\"\n        & \"<\/div>\"\n    )",
+   "u": [
+    "DocModel.Echap"
+   ]
   },
   {
    "n": "DocModel.Fiche",
@@ -1557,7 +1829,12 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Fiche ( nom, sousTitre, puceHtml, pucesHtml, avecDescription, descriptionObjet, metaHtml, codeHtml )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Fiche =\n    (\n        nom : STRING,\n        sousTitre : STRING,\n        puceHtml : STRING,\n        pucesHtml : STRING,\n        avecDescription : BOOLEAN,\n        descriptionObjet : STRING,\n        metaHtml : STRING,\n        codeHtml : STRING\n    ) =>\n    \"<div class='dm-table-card'>\"\n        & \"<div class='dm-table-head'>\"\n            & \"<div class='dm-table-name-block'>\"\n                & \"<div class='dm-table-name'>\" & DocModel.Echap ( nom ) & \"<\/div>\"\n                & \"<div class='dm-table-kind'>\" & DocModel.Echap ( sousTitre ) & \"<\/div>\"\n            & \"<\/div>\"\n            & puceHtml\n        & \"<\/div>\"\n        & \"<div class='dm-table-badges'>\" & pucesHtml & \"<\/div>\"\n        & IF (\n            avecDescription,\n            \"<div class='dm-table-desc-box'>\"\n                & \"<div class='dm-table-desc-title'>Description<\/div>\"\n                & \"<div class='dm-table-desc-text'>\" & DocModel.TexteDescription ( descriptionObjet ) & \"<\/div>\"\n            & \"<\/div>\"\n        )\n        & \"<div class='dm-table-meta-grid'>\" & metaHtml & \"<\/div>\"\n        & codeHtml\n    & \"<\/div>\"",
+   "u": [
+    "DocModel.Echap",
+    "DocModel.TexteDescription"
+   ]
   },
   {
    "n": "DocModel.SiVide",
@@ -1580,7 +1857,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.SiVide ( contenu, siRempli )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.SiVide =\n    ( contenu : STRING, siRempli : STRING ) =>\n    IF (\n        LEN ( contenu ) = 0,\n        \"<div class='dm-empty'>Aucun élément ne correspond aux filtres sélectionnés.<\/div>\",\n        siRempli\n    )",
+   "u": []
   },
   {
    "n": "DocModel.Limite",
@@ -1603,7 +1882,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.Limite ( total, maximum )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.Limite =\n    ( total : NUMERIC, maximum : NUMERIC ) =>\n    IF (\n        total > maximum,\n        \"<div class='dm-note'>Affichage limité aux \" & DocModel.FormatNombre ( maximum ) & \" premiers éléments sur \"\n            & DocModel.FormatNombre ( total ) & \". Les éléments sont triés par nom.<\/div>\"\n    )",
+   "u": [
+    "DocModel.FormatNombre"
+   ]
   },
   {
    "n": "DocModel.VarianteSorte",
@@ -1622,7 +1905,9 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.VarianteSorte ( sorte )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.VarianteSorte =\n    ( sorte : STRING ) =>\n    SWITCH (\n        sorte,\n        \"Groupe de calcul\", \"green\",\n        \"Table calculée\", \"amber\",\n        \"Table de dates\", \"blue\",\n        \"gray\"\n    )",
+   "u": []
   },
   {
    "n": "DocModel.PanneauScore",
@@ -1653,7 +1938,14 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.PanneauScore ( titre, texte, avertissements, informations )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.PanneauScore =\n    ( titre : STRING, texte : STRING, avertissements : NUMERIC, informations : NUMERIC ) =>\n    VAR _Score = DocModel.Score ()\n    VAR _Couleur = SWITCH ( TRUE (), _Score >= 80, \"#2E7D32\", _Score >= 50, \"#EF6C00\", \"#C62828\" )\n    RETURN\n        \"<div class='dm-hero-panel dm-hero-score'>\"\n            & \"<div class='dm-score' style='border-color:\" & _Couleur & \";color:\" & _Couleur & \"' title='Score de bonnes pratiques'>\"\n                & _Score & \"<span>/100<\/span>\"\n            & \"<\/div>\"\n            & \"<div>\"\n                & \"<div class='dm-hero-title'>\" & DocModel.Echap ( titre ) & \"<\/div>\"\n                & \"<div class='dm-hero-subtitle'>\" & DocModel.Echap ( texte ) & \"<\/div>\"\n                & \"<div class='dm-chip-row'>\"\n                    & DocModel.Puce ( DocModel.FormatNombre ( avertissements ) & \" avertissements\", \"amber\", \"Points de bonnes pratiques à corriger en priorité\" )\n                    & DocModel.Puce ( DocModel.FormatNombre ( informations ) & \" informations\", \"blue\", \"Points de bonnes pratiques à examiner\" )\n                & \"<\/div>\"\n            & \"<\/div>\"\n        & \"<\/div>\"",
+   "u": [
+    "DocModel.Echap",
+    "DocModel.FormatNombre",
+    "DocModel.Puce",
+    "DocModel.Score"
+   ]
   },
   {
    "n": "DocModel.BadgePoints",
@@ -1672,7 +1964,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.BadgePoints ( nomComplet )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.BadgePoints =\n    ( nomComplet : STRING ) =>\n    VAR _P = FILTER ( ALL ( '_DocModel' ), '_DocModel'[Type] = \"Point\" && '_DocModel'[NomComplet] = nomComplet )\n    VAR _Nb = COUNTROWS ( _P ) + 0\n    VAR _Avert = COUNTROWS ( FILTER ( _P, '_DocModel'[Format] = \"Avertissement\" ) ) + 0\n    RETURN\n        IF (\n            _Nb > 0,\n            \" \" & DocModel.BadgeMini (\n                \"⚠ \" & _Nb & IF ( _Nb > 1, \" points\", \" point\" ),\n                IF ( _Avert > 0, \"amber\", \"blue\" ),\n                CONCATENATEX ( _P, '_DocModel'[Nom], \" • \", '_DocModel'[Format], ASC, '_DocModel'[Nom], ASC )\n            )\n        )",
+   "u": [
+    "DocModel.BadgeMini"
+   ]
   },
   {
    "n": "DocModel.PucePoints",
@@ -1691,7 +1987,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.PucePoints ( nomComplet )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.PucePoints =\n    ( nomComplet : STRING ) =>\n    VAR _P = FILTER ( ALL ( '_DocModel' ), '_DocModel'[Type] = \"Point\" && '_DocModel'[NomComplet] = nomComplet )\n    VAR _Nb = COUNTROWS ( _P ) + 0\n    VAR _Avert = COUNTROWS ( FILTER ( _P, '_DocModel'[Format] = \"Avertissement\" ) ) + 0\n    RETURN\n        IF (\n            _Nb > 0,\n            DocModel.Puce (\n                \"⚠ \" & _Nb & IF ( _Nb > 1, \" points à corriger\", \" point à corriger\" ),\n                IF ( _Avert > 0, \"amber\", \"blue\" ),\n                CONCATENATEX ( _P, '_DocModel'[Nom], \" • \", '_DocModel'[Format], ASC, '_DocModel'[Nom], ASC )\n            )\n        )",
+   "u": [
+    "DocModel.Puce"
+   ]
   },
   {
    "n": "DocModel.CarteRegle",
@@ -1730,7 +2030,13 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
    "ex": "DocModel.CarteRegle ( regle, categorie, gravite, conseil, nombre, lignes )",
    "a": "",
    "tags": [],
-   "variantes": 0
+   "variantes": 0,
+   "code": "FUNCTION DocModel.CarteRegle =\n    (\n        regle : STRING,\n        categorie : STRING,\n        gravite : STRING,\n        conseil : STRING,\n        nombre : NUMERIC,\n        lignes : STRING\n    ) =>\n    \"<div class='dm-table-card'>\"\n        & \"<div class='dm-table-head'>\"\n            & \"<div class='dm-table-name-block'>\"\n                & \"<div class='dm-table-name'>\" & DocModel.Echap ( regle ) & \"<\/div>\"\n                & \"<div class='dm-table-kind'>\" & DocModel.Echap ( categorie ) & \" • \" & DocModel.FormatNombre ( nombre )\n                & IF ( nombre > 1, \" objets concernés\", \" objet concerné\" ) & \"<\/div>\"\n            & \"<\/div>\"\n            & DocModel.Puce ( gravite, IF ( gravite = \"Avertissement\", \"amber\", \"blue\" ) )\n        & \"<\/div>\"\n        & \"<div class='dm-table-desc-box'>\"\n            & \"<div class='dm-table-desc-title'>Conseil<\/div>\"\n            & \"<div class='dm-table-desc-text'>\" & DocModel.Echap ( conseil ) & \"<\/div>\"\n        & \"<\/div>\"\n        & \"<details class='dm-details'>\"\n            & \"<summary>Voir les objets concernés (\" & DocModel.FormatNombre ( nombre ) & \")<\/summary>\"\n            & \"<div class='dm-list'>\"\n                & \"<div class='dm-list-header bp2'><div>Table<\/div><div>Objet<\/div><\/div>\"\n                & lignes\n            & \"<\/div>\"\n        & \"<\/details>\"\n    & \"<\/div>\"",
+   "u": [
+    "DocModel.Echap",
+    "DocModel.FormatNombre",
+    "DocModel.Puce"
+   ]
   }
  ],
  "fichiers": [
@@ -1808,6 +2114,7 @@ const THEMES_PAR_BRIQUE = {};
 for (const k of Object.keys(D.briques)) THEMES_PAR_BRIQUE[k] = D.themes.filter((t) => t.brique === k);
 for (const k of Object.keys(D.briques)) for (const t of THEMES_PAR_BRIQUE[k]) for (const f of D.fonctions.filter((f) => f.t === t.id)) ORDRE.push(f);
 const PAR_ANCRE = Object.fromEntries(ORDRE.map((f) => [ancre(f.n), f]));
+const PAR_NOM = Object.fromEntries(D.fonctions.map((f) => [f.n, f]));
 const THEME = Object.fromEntries(D.themes.map((t) => [t.id, t]));
 
 let filtre = "Tous";
@@ -1881,6 +2188,8 @@ function renderFiche(f) {
     ${params}
     <section class="sec"><h3>Exemple</h3><div class="code"><span class="txt">${esc(f.ex)}</span><button class="copy" type="button">Copier</button></div></section>
     ${ap}${pal}
+    ${f.u && f.u.length ? `<section class="sec"><h3>Utilise</h3><div class="meta" style="margin-top:0">${f.u.map((n) => PAR_NOM[n] ? `<a class="tag" href="#${ancre(n)}" style="font-family:var(--font-code)">${esc(n)}</a>` : `<span class="tag">${esc(n)}</span>`).join("")}</div></section>` : ""}
+    ${f.code ? `<section class="sec"><div class="sec-head"><h3>Code de la fonction</h3><button class="copy" type="button">Copier le code</button></div><p class="note" style="margin:0 0 8px">${f.f.endsWith(".tmdl") ? "Extrait de " + esc(f.f) + ", présenté comme dans la vue de requête DAX (à placer dans un bloc DEFINE)." : "Tel qu'il figure dans " + esc(f.f) + "."}${f.u && f.u.length ? " Les fonctions utilisées doivent aussi être installées." : ""}</p><div class="code code-long"><span class="txt">${esc(f.code)}</span></div></section>` : ""}
     <nav class="pager" aria-label="Fonctions voisines">
       ${prev ? `<a class="prev" href="#${ancre(prev.n)}"><small>← Précédente</small><span>${esc(prev.n)}</span></a>` : ""}
       ${next ? `<a class="next" href="#${ancre(next.n)}"><small>Suivante →</small><span>${esc(next.n)}</span></a>` : ""}
@@ -1944,10 +2253,11 @@ document.addEventListener("click", async (e) => {
   if (e.target.closest("[data-retour]")) { location.hash = "index"; return; }
   const btn = e.target.closest(".copy"); if (!btn) return;
   e.preventDefault();
-  const txt = btn.parentElement.querySelector(".txt");
+  const txt = (btn.closest(".code") || btn.closest(".sec")).querySelector(".txt");
+  const libelle = btn.textContent;
   try { await navigator.clipboard.writeText(txt.textContent); btn.textContent = "Copié"; }
   catch { const r = document.createRange(); r.selectNodeContents(txt); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Sélectionné"; }
-  setTimeout(() => btn.textContent = "Copier", 1500);
+  setTimeout(() => btn.textContent = libelle, 1500);
 });
 
 $("#q").addEventListener("input", renderNav);
