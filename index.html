@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catalogue PBI-Doc</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout : une colonne, barre de recherche collante, filtres par brique, fonctions groupées par thème */
+:root {
+  --bg: #F7F8F6;
+  --surface: #FFFFFF;
+  --fg: #1E2321;
+  --muted: #5E6763;
+  --line: #DDE2DF;
+  --code-bg: #EEF2EF;
+  --accent: #0F7B6C;
+  --accent-soft: #0F7B6C1A;
+  --lib: #0F7B6C; --svg: #7A4FD1; --kpi: #C2571A; --bp: #B4235A; --param: #2D6CC0; --doc: #6B7A2A;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-code: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141816; --surface: #1C211F; --fg: #E6EBE8; --muted: #9AA5A0; --line: #2E3532;
+    --code-bg: #232A27; --accent: #3CC2AD; --accent-soft: #3CC2AD22;
+    --lib: #3CC2AD; --svg: #A98BF0; --kpi: #F08A4B; --bp: #EE6A9A; --param: #6FA4EE; --doc: #B5C35A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141816; --surface: #1C211F; --fg: #E6EBE8; --muted: #9AA5A0; --line: #2E3532;
+  --code-bg: #232A27; --accent: #3CC2AD; --accent-soft: #3CC2AD22;
+  --lib: #3CC2AD; --svg: #A98BF0; --kpi: #F08A4B; --bp: #EE6A9A; --param: #6FA4EE; --doc: #B5C35A;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
+header h1 { font-family: var(--font-display); font-weight: 600; font-size: 1.9rem; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+header p { color: var(--muted); margin: 6px 0 0; max-width: 62ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.stats b { color: var(--fg); font-weight: 600; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.toolbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 10px; margin-top: 16px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.search { position: relative; }
+.search input { width: 100%; font: inherit; padding: 10px 12px 10px 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; stroke: var(--muted); fill: none; }
+.chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chip { flex: none; font: inherit; font-size: 0.82rem; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--muted)); }
+.chip[aria-pressed="true"] { border-color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 14%, var(--surface)); font-weight: 500; }
+.chip:focus-visible, .fn summary:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme { margin-top: 28px; }
+.theme-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.theme-head h2 { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.theme-head .brique { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--c); font-weight: 600; }
+.theme-head .count { color: var(--muted); font-size: 0.82rem; }
+.theme-head p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 0.88rem; }
+.list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.fn + .fn { border-top: 1px solid var(--line); }
+.fn summary { list-style: none; cursor: pointer; padding: 12px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; }
+.fn summary::-webkit-details-marker { display: none; }
+.fn .name { font-family: var(--font-code); font-weight: 500; font-size: 0.9rem; overflow-wrap: anywhere; }
+.fn .name .ns { color: var(--c); }
+.fn .desc { grid-column: 1; color: var(--muted); font-size: 0.86rem; min-width: 0; }
+.fn .chev { grid-row: 1 / span 2; grid-column: 2; width: 18px; height: 18px; stroke: var(--muted); fill: none; transition: transform .15s; }
+.fn[open] .chev { transform: rotate(180deg); }
+.fn .body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.code { position: relative; background: var(--code-bg); border-radius: 8px; padding: 10px 12px; padding-right: 64px; font-family: var(--font-code); font-size: 0.82rem; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.copy { position: absolute; top: 6px; right: 6px; font: inherit; font-family: var(--font-body); font-size: 0.74rem; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.params { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 0.86rem; }
+.params code { font-family: var(--font-code); font-size: 0.8rem; color: var(--c); }
+.preview { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1px dashed var(--line); border-radius: 8px; background: #FFFFFF; color: #252423; overflow-x: auto; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: var(--code-bg); color: var(--muted); }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.sw { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; min-width: 0; }
+.sw span:first-child { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); }
+.sw code { font-family: var(--font-code); font-size: 0.74rem; overflow-wrap: anywhere; }
+.empty { margin-top: 32px; text-align: center; color: var(--muted); }
+footer { margin-top: 40px; color: var(--muted); font-size: 0.82rem; }
+footer a { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .fn .chev { transition: none; } }
+.repo { margin-top: 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.repo > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--font-display); font-weight: 600; }
+.repo > summary::-webkit-details-marker { display: none; }
+.repo[open] .chev { transform: rotate(180deg); }
+.repo .chev { width: 18px; height: 18px; stroke: var(--muted); fill: none; flex: none; }
+.repo > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.files { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.file { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.file + .file { border-top: 1px solid var(--line); }
+.file-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.file-head a { font-family: var(--font-code); font-size: 0.88rem; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+.file-head a:hover { text-decoration: underline; }
+.file-meta { color: var(--muted); font-size: 0.84rem; }
+.file ul { margin: 0; padding-left: 18px; font-size: 0.85rem; color: var(--muted); }
+.file ul code { font-family: var(--font-code); font-size: 0.8rem; color: var(--fg); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Catalogue PBI-Doc</h1>
+    <p>Tout le contenu de ta boîte à outils, généré automatiquement depuis le dépôt : les fonctions par brique et par thème, et ce que chaque script installe. Touche une fonction pour voir sa signature, ses paramètres, un exemple à copier et un aperçu du rendu.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <details class="repo" id="repo">
+    <summary><span>Contenu du dépôt</span><svg class="chev" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="files" id="files"></div>
+  </details>
+
+  <div class="toolbar">
+    <label class="search">
+      <svg viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Variation, couleur, courbe…" aria-label="Rechercher une fonction" autocomplete="off">
+    </label>
+    <div class="chips" id="chips" role="group" aria-label="Filtrer par brique"></div>
+  </div>
+
+  <main id="out"></main>
+  <p class="empty" id="empty" hidden>Aucune fonction ne correspond à ta recherche.</p>
+
+  <footer>Source : dépôt <a href="https://github.com/erwanbarret/PBI-Doc">erwanbarret/PBI-Doc</a>. Les aperçus sont des rendus d'exemple, avec des valeurs fictives. Page générée par <code>catalogue/generer.py</code> : ne pas modifier les données à la main.</footer>
+</div>
+
+<!-- DONNEES:DEBUT -->
+<script id="donnees" type="application/json">
+{
+ "briques": {
+  "Lib": {
+   "nom": "Bibliothèque",
+   "c": "var(--lib)",
+   "dossier": "bibliotheque"
+  },
+  "Svg": {
+   "nom": "SVG",
+   "c": "var(--svg)",
+   "dossier": "svg",
+   "prerequis": "Bibliothèque"
+  },
+  "DocModel": {
+   "nom": "DocModel",
+   "c": "var(--doc)",
+   "dossier": "documentation"
+  },
+  "Carrousel": {
+   "nom": "Carrousel KPI",
+   "c": "var(--kpi)",
+   "dossier": "cartes-kpi"
+  }
+ },
+ "themes": [
+  {
+   "id": "html",
+   "brique": "Lib",
+   "titre": "Texte et HTML",
+   "intro": "Briques de base pour générer du HTML propre dans une mesure."
+  },
+  {
+   "id": "couleurs",
+   "brique": "Lib",
+   "titre": "Couleurs",
+   "intro": "Une seule palette pour tout le modèle, plus des couleurs calculées selon des seuils ou un écart."
+  },
+  {
+   "id": "format",
+   "brique": "Lib",
+   "titre": "Formatage",
+   "intro": "Nombres compacts, variations signées et flèches de tendance."
+  },
+  {
+   "id": "temps",
+   "brique": "Lib",
+   "titre": "Intelligence temporelle",
+   "intro": "Comparaisons N-1, cumuls et moyennes mobiles sur n'importe quelle mesure."
+  },
+  {
+   "id": "svgg",
+   "brique": "Svg",
+   "titre": "Graphiques",
+   "intro": "Chaque graphique existe en URL d'image (tableaux, matrices) et en version .Brut à insérer dans du HTML."
+  },
+  {
+   "id": "svgo",
+   "brique": "Svg",
+   "titre": "Outils SVG",
+   "intro": "Fonctions techniques utilisées par les graphiques."
+  },
+  {
+   "id": "kpi",
+   "brique": "Carrousel",
+   "titre": "Carrousel",
+   "intro": "Carrousel animé de KPI calculés sur les données réelles : cumul annuel, évolution N-1 et courbe des derniers mois. Installé par Carrousel.tmdl."
+  },
+  {
+   "id": "param",
+   "brique": "Lib",
+   "titre": "Paramètres de champ",
+   "intro": "Titre qui suit le choix fait dans un paramètre de champ."
+  },
+  {
+   "id": "dmdata",
+   "brique": "DocModel",
+   "titre": "Données et score",
+   "intro": "Table calculée unique de la documentation et des bonnes pratiques, et calcul du score. Installée par DocModel.tmdl."
+  },
+  {
+   "id": "dmpages",
+   "brique": "DocModel",
+   "titre": "Pages",
+   "intro": "La navigation à onglets (Doc Navigation, style compris), les pages qu'elle assemble et la feuille de style."
+  },
+  {
+   "id": "dmui",
+   "brique": "DocModel",
+   "titre": "Éléments d'affichage",
+   "intro": "Fonctions internes qui génèrent le HTML : cadre, cartes, fiches, puces et badges. Réutilisables pour une page personnalisée."
+  }
+ ],
+ "fonctions": [
+  {
+   "n": "Lib.Echap",
+   "t": "html",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( texte )",
+   "d": "Échappe les caractères spéciaux HTML (&, <, >) pour qu'un texte du modèle ne casse pas la page.",
+   "r": "Texte",
+   "p": [
+    [
+     "texte",
+     "Le texte à afficher dans du HTML"
+    ]
+   ],
+   "ex": "Lib.Echap ( 'Produits'[Nom] )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Badge",
+   "t": "html",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( texte, couleur )",
+   "d": "Badge arrondi, fond clair teinté de la couleur donnée.",
+   "r": "HTML",
+   "p": [
+    [
+     "texte",
+     "Libellé du badge"
+    ],
+    [
+     "couleur",
+     "Code hexadécimal, ex. Lib.Couleur.Vert ()"
+    ]
+   ],
+   "ex": "Lib.Badge ( \"Validé\", Lib.Couleur.Vert () )",
+   "a": "<span style=\"background:#2E7D321A;color:#2E7D32;padding:1px 8px;border-radius:10px;font-size:11px;white-space:nowrap\">Validé<\/span><span style=\"background:#EF6C001A;color:#EF6C00;padding:1px 8px;border-radius:10px;font-size:11px;white-space:nowrap\">À revoir<\/span><span style=\"background:#C628281A;color:#C62828;padding:1px 8px;border-radius:10px;font-size:11px;white-space:nowrap\">Bloqué<\/span>",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Couleur.*",
+   "t": "couleurs",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "()",
+   "d": "La palette du modèle : couleurs de base et d'interface. Modifier ces fonctions change tous les visuels d'un coup.",
+   "r": "Texte (hexadécimal)",
+   "p": [],
+   "ex": "Lib.Couleur.Bleu ()",
+   "a": "",
+   "tags": [],
+   "palette": [
+    [
+     "Vert",
+     "#2E7D32"
+    ],
+    [
+     "Orange",
+     "#EF6C00"
+    ],
+    [
+     "Rouge",
+     "#C62828"
+    ],
+    [
+     "Bleu",
+     "#118DFF"
+    ],
+    [
+     "Gris",
+     "#8A8886"
+    ],
+    [
+     "Texte",
+     "#252423"
+    ],
+    [
+     "TexteSecondaire",
+     "#605E5C"
+    ],
+    [
+     "Fond",
+     "#F3F2F1"
+    ],
+    [
+     "Bordure",
+     "#E1DFDD"
+    ]
+   ],
+   "variantes": 8
+  },
+  {
+   "n": "Lib.Couleur.Seuil",
+   "t": "couleurs",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( valeur, seuilBas, seuilHaut )",
+   "d": "Rouge sous le seuil bas, orange entre les deux, vert au-dessus. Gris si la valeur est vide.",
+   "r": "Texte (hexadécimal)",
+   "p": [
+    [
+     "valeur",
+     "La valeur à évaluer"
+    ],
+    [
+     "seuilBas",
+     "En dessous : rouge"
+    ],
+    [
+     "seuilHaut",
+     "Au-dessus : vert"
+    ]
+   ],
+   "ex": "Lib.Couleur.Seuil ( DIVIDE ( [CA], [Objectif] ), 0.8, 1 )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Couleur.Ecart",
+   "t": "couleurs",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( ecart, sensInverse )",
+   "d": "Vert si l'écart est favorable, rouge sinon. Pour les délais ou les coûts, une baisse devient favorable.",
+   "r": "Texte (hexadécimal)",
+   "p": [
+    [
+     "ecart",
+     "L'écart ou la variation"
+    ],
+    [
+     "sensInverse",
+     "TRUE () si une baisse est une bonne nouvelle"
+    ]
+   ],
+   "ex": "Lib.Couleur.Ecart ( Lib.Temps.Variation ( [Délai], 'Dates'[Date] ), TRUE () )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Fleche",
+   "t": "format",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( ecart )",
+   "d": "Flèche de tendance : ▲ hausse, ▼ baisse, ► stable.",
+   "r": "Texte",
+   "p": [
+    [
+     "ecart",
+     "L'écart ou la variation"
+    ]
+   ],
+   "ex": "Lib.Fleche ( Lib.Temps.Variation ( [CA], 'Dates'[Date] ) )",
+   "a": "<span style=\"font-size:18px;color:#2E7D32\">▲<\/span><span style=\"font-size:18px;color:#C62828\">▼<\/span><span style=\"font-size:18px;color:#8A8886\">►<\/span>",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Format.Compact",
+   "t": "format",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( valeur )",
+   "d": "Nombre compact avec suffixe : k, M ou Md.",
+   "r": "Texte",
+   "p": [
+    [
+     "valeur",
+     "Le nombre à formater"
+    ]
+   ],
+   "ex": "Lib.Format.Compact ( [CA] )",
+   "a": "<code style=\"font-family:var(--font-code)\">1234567 → 1,2 M<\/code><code style=\"font-family:var(--font-code)\">48210 → 48,2 k<\/code>",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Format.Variation",
+   "t": "format",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( valeur )",
+   "d": "Variation signée en pourcentage, avec un tiret si la valeur est vide.",
+   "r": "Texte",
+   "p": [
+    [
+     "valeur",
+     "La variation, ex. 0,052"
+    ]
+   ],
+   "ex": "Lib.Format.Variation ( Lib.Temps.Variation ( [CA], 'Dates'[Date] ) )",
+   "a": "<code style=\"font-family:var(--font-code)\">0,052 → +5,2 %<\/code><code style=\"font-family:var(--font-code)\">−0,031 → -3,1 %<\/code>",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Temps.AnPrecedent",
+   "t": "temps",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR )",
+   "d": "Valeur de la mesure sur la même période l'année précédente.",
+   "r": "Nombre",
+   "p": [
+    [
+     "mesure",
+     "Mesure ou expression, ex. [CA]"
+    ],
+    [
+     "colonneDate",
+     "Colonne date de la table de dates"
+    ]
+   ],
+   "ex": "CA N-1 = Lib.Temps.AnPrecedent ( [CA], 'Dates'[Date] )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Temps.CumulAnnuel",
+   "t": "temps",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR )",
+   "d": "Cumul depuis le début de l'année.",
+   "r": "Nombre",
+   "p": [
+    [
+     "mesure",
+     "Mesure ou expression"
+    ],
+    [
+     "colonneDate",
+     "Colonne date de la table de dates"
+    ]
+   ],
+   "ex": "CA cumulé = Lib.Temps.CumulAnnuel ( [CA], 'Dates'[Date] )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Temps.CumulAnnuelPrecedent",
+   "t": "temps",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR )",
+   "d": "Cumul depuis le début de l'année, sur l'année précédente.",
+   "r": "Nombre",
+   "p": [
+    [
+     "mesure",
+     "Mesure ou expression"
+    ],
+    [
+     "colonneDate",
+     "Colonne date de la table de dates"
+    ]
+   ],
+   "ex": "CA cumulé N-1 = Lib.Temps.CumulAnnuelPrecedent ( [CA], 'Dates'[Date] )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Temps.Variation",
+   "t": "temps",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR )",
+   "d": "Variation en pourcentage par rapport à la même période l'année précédente.",
+   "r": "Nombre (ratio)",
+   "p": [
+    [
+     "mesure",
+     "Mesure ou expression"
+    ],
+    [
+     "colonneDate",
+     "Colonne date de la table de dates"
+    ]
+   ],
+   "ex": "CA var. % = Lib.Temps.Variation ( [CA], 'Dates'[Date] )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.Temps.MoyenneMobile",
+   "t": "temps",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR, nbJours )",
+   "d": "Moyenne de la mesure sur les N derniers jours.",
+   "r": "Nombre",
+   "p": [
+    [
+     "mesure",
+     "Mesure ou expression"
+    ],
+    [
+     "colonneDate",
+     "Colonne date de la table de dates"
+    ],
+    [
+     "nbJours",
+     "Taille de la fenêtre, ex. 30"
+    ]
+   ],
+   "ex": "CA moyenne 30 j = Lib.Temps.MoyenneMobile ( [CA], 'Dates'[Date], 30 )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Svg.Barre",
+   "t": "svgg",
+   "b": "Svg",
+   "f": "svg/Svg.dax",
+   "s": "( valeur, maximum, couleur )",
+   "d": "Barre horizontale proportionnelle au maximum, suivie de la valeur compacte. Variante : Svg.Barre.Brut.",
+   "r": "URL d'image",
+   "p": [
+    [
+     "valeur",
+     "Valeur de la ligne"
+    ],
+    [
+     "maximum",
+     "Valeur d'une barre pleine"
+    ],
+    [
+     "couleur",
+     "Code hexadécimal"
+    ]
+   ],
+   "ex": "Barre CA = Svg.Barre ( [CA], CALCULATE ( MAXX ( VALUES ( 'Produits'[Produit] ), [CA] ), ALLSELECTED ( 'Produits' ) ), Lib.Couleur.Bleu () )",
+   "a": "<svg viewBox=\"0 0 160 20\" width=\"160\" height=\"20\"><rect x=\"0\" y=\"4\" width=\"100\" height=\"12\" rx=\"2\" fill=\"#E1DFDD\"/><rect x=\"0\" y=\"4\" width=\"75\" height=\"12\" rx=\"2\" fill=\"#118DFF\"/><text x=\"106\" y=\"15\" font-family=\"Segoe UI,Arial\" font-size=\"11\" fill=\"#252423\">750<\/text><\/svg>",
+   "tags": [
+    "Catégorie : URL d'image",
+    "Variante : Svg.Barre.Brut (code SVG brut)"
+   ],
+   "variantes": 1
+  },
+  {
+   "n": "Svg.Progression",
+   "t": "svgg",
+   "b": "Svg",
+   "f": "svg/Svg.dax",
+   "s": "( taux )",
+   "d": "Barre de progression colorée par seuils (50 % et 80 %) avec le pourcentage. Variante : Svg.Progression.Brut.",
+   "r": "URL d'image",
+   "p": [
+    [
+     "taux",
+     "Entre 0 et 1"
+    ]
+   ],
+   "ex": "Atteinte = Svg.Progression ( DIVIDE ( [CA], [Objectif] ) )",
+   "a": "<svg viewBox=\"0 0 150 20\" width=\"150\" height=\"20\"><rect x=\"0\" y=\"6\" width=\"100\" height=\"8\" rx=\"4\" fill=\"#E1DFDD\"/><rect x=\"0\" y=\"6\" width=\"92\" height=\"8\" rx=\"4\" fill=\"#2E7D32\"/><text x=\"106\" y=\"15\" font-family=\"Segoe UI,Arial\" font-size=\"11\" fill=\"#2E7D32\">92 %<\/text><\/svg><svg viewBox=\"0 0 150 20\" width=\"150\" height=\"20\"><rect x=\"0\" y=\"6\" width=\"100\" height=\"8\" rx=\"4\" fill=\"#E1DFDD\"/><rect x=\"0\" y=\"6\" width=\"64\" height=\"8\" rx=\"4\" fill=\"#EF6C00\"/><text x=\"106\" y=\"15\" font-family=\"Segoe UI,Arial\" font-size=\"11\" fill=\"#EF6C00\">64 %<\/text><\/svg><svg viewBox=\"0 0 150 20\" width=\"150\" height=\"20\"><rect x=\"0\" y=\"6\" width=\"100\" height=\"8\" rx=\"4\" fill=\"#E1DFDD\"/><rect x=\"0\" y=\"6\" width=\"31\" height=\"8\" rx=\"4\" fill=\"#C62828\"/><text x=\"106\" y=\"15\" font-family=\"Segoe UI,Arial\" font-size=\"11\" fill=\"#C62828\">31 %<\/text><\/svg>",
+   "tags": [
+    "Catégorie : URL d'image",
+    "Variante : Svg.Progression.Brut (code SVG brut)"
+   ],
+   "variantes": 1
+  },
+  {
+   "n": "Svg.Courbe",
+   "t": "svgg",
+   "b": "Svg",
+   "f": "svg/Svg.dax",
+   "s": "( mesure : ANYVAL EXPR, colonneAxe : ANYREF EXPR, couleur )",
+   "d": "Courbe d'évolution avec un point sur la dernière valeur. Suit les valeurs de l'axe visibles dans le contexte. Variante : Svg.Courbe.Brut.",
+   "r": "URL d'image",
+   "p": [
+    [
+     "mesure",
+     "Mesure à tracer"
+    ],
+    [
+     "colonneAxe",
+     "Colonne date ou nombre, idéalement au mois"
+    ],
+    [
+     "couleur",
+     "Code hexadécimal"
+    ]
+   ],
+   "ex": "Courbe CA = Svg.Courbe ( [CA], 'Dates'[Début de mois], Lib.Couleur.Bleu () )",
+   "a": "<svg viewBox=\"0 0 120 30\" width=\"120\" height=\"30\"><polyline fill=\"none\" stroke=\"#118DFF\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" points=\"3,22 13,19 23,21 33,15 43,17 54,12 64,14 74,9 85,11 95,7 105,8 117,4\"/><circle cx=\"117\" cy=\"4\" r=\"2.5\" fill=\"#118DFF\"/><\/svg>",
+   "tags": [
+    "Catégorie : URL d'image",
+    "Variante : Svg.Courbe.Brut (code SVG brut)"
+   ],
+   "variantes": 1
+  },
+  {
+   "n": "Svg.Tendance",
+   "t": "svgg",
+   "b": "Svg",
+   "f": "svg/Svg.dax",
+   "s": "( ecart, sensInverse )",
+   "d": "Triangle coloré et variation signée. Variante : Svg.Tendance.Brut.",
+   "r": "URL d'image",
+   "p": [
+    [
+     "ecart",
+     "Variation en pourcentage"
+    ],
+    [
+     "sensInverse",
+     "TRUE () si une baisse est favorable"
+    ]
+   ],
+   "ex": "Tendance CA = Svg.Tendance ( Lib.Temps.Variation ( [CA], 'Dates'[Date] ), FALSE () )",
+   "a": "<svg viewBox=\"0 0 80 20\" width=\"80\" height=\"20\"><polygon points=\"9,3 16,15 2,15\" fill=\"#2E7D32\"/><text x=\"20\" y=\"15\" font-family=\"Segoe UI,Arial\" font-size=\"11\" fill=\"#2E7D32\">+8,3 %<\/text><\/svg><svg viewBox=\"0 0 80 20\" width=\"80\" height=\"20\"><polygon points=\"2,5 16,5 9,17\" fill=\"#C62828\"/><text x=\"20\" y=\"15\" font-family=\"Segoe UI,Arial\" font-size=\"11\" fill=\"#C62828\">-3,4 %<\/text><\/svg>",
+   "tags": [
+    "Catégorie : URL d'image",
+    "Variante : Svg.Tendance.Brut (code SVG brut)"
+   ],
+   "variantes": 1
+  },
+  {
+   "n": "Svg.Image",
+   "t": "svgo",
+   "b": "Svg",
+   "f": "svg/Svg.dax",
+   "s": "( svg )",
+   "d": "Transforme un SVG brut en URL d'image en encodant % et #.",
+   "r": "URL d'image",
+   "p": [
+    [
+     "svg",
+     "Code SVG brut"
+    ]
+   ],
+   "ex": "Svg.Image ( Svg.Courbe.Brut ( [CA], 'Dates'[Début de mois], Lib.Couleur.Bleu () ) )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Svg.Nb",
+   "t": "svgo",
+   "b": "Svg",
+   "f": "svg/Svg.dax",
+   "s": "( valeur )",
+   "d": "Écrit un nombre avec un point décimal, quelle que soit la langue du modèle, pour ne pas casser le SVG.",
+   "r": "Texte",
+   "p": [
+    [
+     "valeur",
+     "Coordonnée ou dimension"
+    ]
+   ],
+   "ex": "Svg.Nb ( 12.5 )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Carrousel.Echap",
+   "t": "kpi",
+   "b": "Carrousel",
+   "f": "cartes-kpi/Carrousel.tmdl",
+   "s": "( texte : STRING )",
+   "d": "Échappe les caractères spéciaux HTML (&, <, >) d'un texte à afficher.",
+   "r": "Le texte prêt à être inséré dans du HTML",
+   "p": [
+    [
+     "texte",
+     "Texte brut, ex. un libellé de KPI"
+    ]
+   ],
+   "ex": "Carrousel.Echap ( \"A & B\" )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Carrousel.Nb",
+   "t": "kpi",
+   "b": "Carrousel",
+   "f": "cartes-kpi/Carrousel.tmdl",
+   "s": "( valeur : NUMERIC )",
+   "d": "Écrit un nombre avec un point décimal, quelle que soit la langue du modèle, pour le CSS et le SVG. Retire le séparateur décimal final que FORMAT ajoute aux nombres entiers (\"5,\" devient \"5\").",
+   "r": "Texte, ex. \"33.333\" ou \"5\"",
+   "p": [
+    [
+     "valeur",
+     "Nombre à écrire, ex. 33.333"
+    ]
+   ],
+   "ex": "Carrousel.Nb ( 33.333 )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Carrousel.Diapo",
+   "t": "kpi",
+   "b": "Carrousel",
+   "f": "cartes-kpi/Carrousel.tmdl",
+   "s": "( indice : NUMERIC, perimetre : STRING, libelle : STRING, mesure : ANYVAL EXPR, colonneDate : ANYREF EXPR, formatValeur : STRING, nbMois : NUMERIC = 12, sensInverse : BOOLEAN = FALSE () )",
+   "d": "Une diapositive de KPI calculée sur les données réelles : cumul depuis le début de l'année jusqu'au dernier mois qui a des données, évolution par rapport à la même période de l'année précédente, et courbe des derniers mois. La table de dates doit être marquée comme table de dates.",
+   "r": "Bloc HTML de la diapositive, à passer à Carrousel.Afficher",
+   "p": [
+    [
+     "indice",
+     "Position de la diapositive dans le carrousel : 1, 2, 3…"
+    ],
+    [
+     "perimetre",
+     "Texte en gras devant le libellé, ex. \"Commerçants\" (\"\" pour aucun)"
+    ],
+    [
+     "libelle",
+     "Nom du KPI, ex. \"Montant des opérations\""
+    ],
+    [
+     "mesure",
+     "La mesure, ex. [Montant des opérations]"
+    ],
+    [
+     "colonneDate",
+     "Colonne date de la table de dates, ex. 'Dates'[Date]"
+    ],
+    [
+     "formatValeur",
+     "Chaîne de format de la valeur, ex. \"#,0,, M€\" (millions) ou \"#,0.00 €\""
+    ],
+    [
+     "nbMois",
+     "Nombre de mois de la courbe (12 par défaut) (facultatif)"
+    ],
+    [
+     "sensInverse",
+     "TRUE () si une baisse est favorable, ex. un délai (FALSE par défaut) (facultatif)"
+    ]
+   ],
+   "ex": "Carrousel.Diapo ( 1, \"Commerçants\", \"Montant des opérations\", [Montant des opérations], 'Dates'[Date], \"#,0,, M€\" )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Carrousel.Style",
+   "t": "kpi",
+   "b": "Carrousel",
+   "f": "cartes-kpi/Carrousel.tmdl",
+   "s": "( nbDiapos : NUMERIC, couleur : STRING, couleurActive : STRING, secondesParDiapo : NUMERIC )",
+   "d": "Feuille de style du carrousel, générée pour le nombre de diapositives : défilement, pagination et tracé des courbes. Chaque diapositive reste affichée, glisse vers la suivante, puis la dernière revient d'un trait à la première. Les tailles suivent celles du visuel (unités vw et vh) ; le sous-titre, puis la courbe, se masquent quand le visuel est très petit.",
+   "r": "Texte CSS (sans la balise style)",
+   "p": [
+    [
+     "nbDiapos",
+     "Nombre de diapositives"
+    ],
+    [
+     "couleur",
+     "Couleur principale (titres, valeurs, courbes), ex. \"#702082\""
+    ],
+    [
+     "couleurActive",
+     "Couleur du repère de la diapositive affichée, ex. \"#F2A900\""
+    ],
+    [
+     "secondesParDiapo",
+     "Durée d'affichage de chaque diapositive, en secondes"
+    ]
+   ],
+   "ex": "Carrousel.Style ( 3, \"#702082\", \"#F2A900\", 6 )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "Carrousel.Afficher",
+   "t": "kpi",
+   "b": "Carrousel",
+   "f": "cartes-kpi/Carrousel.tmdl",
+   "s": "( diapos : STRING, nbDiapos : NUMERIC, couleur : STRING = \"#702082\", couleurActive : STRING = \"#F2A900\", secondesParDiapo : NUMERIC = 6 )",
+   "d": "Carrousel de KPI animé, à afficher dans le visuel HTML Content (le style est inclus).",
+   "r": "HTML complet : style, diapositives et pagination",
+   "p": [
+    [
+     "diapos",
+     "Diapositives produites par Carrousel.Diapo, concaténées avec &"
+    ],
+    [
+     "nbDiapos",
+     "Nombre de diapositives passées"
+    ],
+    [
+     "couleur",
+     "Couleur principale (\"#702082\" par défaut) (facultatif)"
+    ],
+    [
+     "couleurActive",
+     "Couleur du repère de la diapositive affichée (\"#F2A900\" par défaut) (facultatif)"
+    ],
+    [
+     "secondesParDiapo",
+     "Durée de chaque diapositive en secondes (6 par défaut) (facultatif)"
+    ]
+   ],
+   "ex": "Carrousel KPI = Carrousel.Afficher ( Carrousel.Diapo ( 1, … ) & Carrousel.Diapo ( 2, … ) & Carrousel.Diapo ( 3, … ), 3 )",
+   "a": "",
+   "tags": [
+    "Visuel HTML Content"
+   ],
+   "variantes": 0
+  },
+  {
+   "n": "Lib.TitreParametre",
+   "t": "param",
+   "b": "Lib",
+   "f": "bibliotheque/Bibliotheque.dax",
+   "s": "( tableParametre : ANYREF EXPR, colonneLibelle : ANYREF EXPR, colonneChamps : ANYREF EXPR, prefixe : STRING, texteParDefaut : STRING, enMinuscules : BOOLEAN = TRUE () )",
+   "d": "Titre qui suit le choix unique fait dans un paramètre de champ, ou un texte par défaut. Lit le choix avec SUMMARIZE sur les deux colonnes du paramètre pour éviter l'erreur de clé composite.",
+   "r": "Texte",
+   "p": [
+    [
+     "tableParametre",
+     "La table du paramètre de champ, ex. 'Choix axe'"
+    ],
+    [
+     "colonneLibelle",
+     "Sa colonne visible (libellés), ex. 'Choix axe'[Choix axe]"
+    ],
+    [
+     "colonneChamps",
+     "Sa colonne cachée des champs, ex. 'Choix axe'[Choix axe Champs]"
+    ],
+    [
+     "prefixe",
+     "Texte placé avant le libellé, ex. \"Ventes par \""
+    ],
+    [
+     "texteParDefaut",
+     "Texte affiché si rien ou plusieurs éléments sont choisis"
+    ],
+    [
+     "enMinuscules",
+     "TRUE () (par défaut) pour écrire le libellé en minuscules (facultatif)"
+    ]
+   ],
+   "ex": "Titre graphique = Lib.TitreParametre ( 'Choix axe', 'Choix axe'[Choix axe], 'Choix axe'[Choix axe Champs], \"Ventes par \", \"Ventes\" )",
+   "a": "<span style=\"font-family:Segoe UI,Arial;font-weight:600\">Ventes par catégorie<\/span>",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Donnees",
+   "t": "dmdata",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "()",
+   "d": "Table unique décrivant le modèle (tables, colonnes, mesures, relations), construite avec INFO.VIEW. Source de la table calculée _DocModel. Les tables dont le nom commence par « _Doc » ou « _BonnesPratiques » sont exclues. L'état (State) des relations n'est pas lu : il échoue dans une table calculée.",
+   "r": "Une ligne par objet du modèle",
+   "p": [],
+   "ex": "_DocModel = DocModel.Donnees ()",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Regles",
+   "t": "dmdata",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "()",
+   "d": "Règles de bonnes pratiques : une ligne par point relevé dans le modèle, au format de _DocModel (Type = \"Point\"), ajoutée par DocModel.Donnees. Correspondance des colonnes : Nom = règle, Sorte = catégorie, Format = gravité, Description = conseil, Source = objet concerné. NomComplet est celui de l'objet concerné, ce qui relie chaque point à sa table, colonne, mesure ou relation.",
+   "r": "Les points, avec les mêmes colonnes que les autres lignes de _DocModel",
+   "p": [],
+   "ex": "DocModel.Regles ()",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.ReglesVisibles",
+   "t": "dmdata",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "()",
+   "d": "Points de bonnes pratiques : les lignes de _DocModel de type « Point ». Colonnes utiles : Nom (règle), Sorte (catégorie), Format (gravité), Description (conseil), Table et Source (objet concerné).",
+   "r": "Les lignes de points de _DocModel",
+   "p": [],
+   "ex": "DocModel.ReglesVisibles ()",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Score",
+   "t": "dmdata",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "()",
+   "d": "Score de qualité sur 100 : moyenne des taux de respect de chaque règle, les avertissements comptant triple. Le taux d'une règle est la part des objets de sa catégorie (mesures, colonnes, tables ou relations) qui la respectent : 3 mesures sans format sur 200 donnent 98,5 % pour cette règle. Calculé sur tous les objets du modèle. Les noms de règles doivent correspondre à ceux de DocModel.Regles.",
+   "r": "Score entier entre 0 et 100 (100 si aucune règle ne s'applique)",
+   "p": [],
+   "ex": "DocModel.Score ()",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.VueBonnesPratiques",
+   "t": "dmpages",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "()",
+   "d": "Page Bonnes pratiques : score, points par catégorie et une fiche par règle non respectée.",
+   "r": "Page HTML complète",
+   "p": [],
+   "ex": "DocModel.VueBonnesPratiques ()",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.VueAccueil",
+   "t": "dmpages",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "()",
+   "d": "Page d'accueil : synthèse du modèle, couverture documentaire et score de bonnes pratiques.",
+   "r": "Page HTML complète",
+   "p": [],
+   "ex": "DocModel.VueAccueil ()",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.VueTables",
+   "t": "dmpages",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( choixVue : STRING )",
+   "d": "Page Tables : nature, stockage, contenu et description de chaque table.",
+   "r": "Page HTML complète, en vue simple ou détaillée",
+   "p": [
+    [
+     "choixVue",
+     "\"Simple\" ou \"Détaillée\""
+    ]
+   ],
+   "ex": "DocModel.VueTables ( \"Simple\" )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.VueColonnes",
+   "t": "dmpages",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( choixVue : STRING )",
+   "d": "Page Colonnes : type de données, clé, visibilité, description et formule des colonnes calculées.",
+   "r": "Page HTML complète, en vue simple ou détaillée",
+   "p": [
+    [
+     "choixVue",
+     "\"Simple\" ou \"Détaillée\""
+    ]
+   ],
+   "ex": "DocModel.VueColonnes ( \"Détaillée\" )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.VueMesures",
+   "t": "dmpages",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( choixVue : STRING )",
+   "d": "Page Mesures : état, format, dossier, description et formule DAX.",
+   "r": "Page HTML complète, en vue simple ou détaillée",
+   "p": [
+    [
+     "choixVue",
+     "\"Simple\" ou \"Détaillée\""
+    ]
+   ],
+   "ex": "DocModel.VueMesures ( \"Simple\" )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.VueRelations",
+   "t": "dmpages",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( choixVue : STRING )",
+   "d": "Page Relations : cardinalité, sens du filtre, sécurité et activation de chaque relation.",
+   "r": "Page HTML complète, en vue simple ou détaillée",
+   "p": [
+    [
+     "choixVue",
+     "\"Simple\" ou \"Détaillée\""
+    ]
+   ],
+   "ex": "DocModel.VueRelations ( \"Détaillée\" )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.VueNavigation",
+   "t": "dmpages",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "()",
+   "d": "Toutes les pages dans un seul visuel, avec des onglets cliquables et des boutons Détaillée / Simple dans le cadre sous le bandeau. Sans JavaScript : l'élément cliqué garde le focus et le CSS affiche la page correspondante. Sans onglet actif, l'accueil s'affiche ; sans bouton de vue actif, la vue détaillée s'affiche. Les pages Tables, Colonnes, Mesures et Relations sont générées dans les deux vues ; l'accueil revient quand le visuel est recalculé. La feuille de style (DocModel.FeuilleStyle) est incluse en tête, dans une balise style : rien d'autre à brancher.",
+   "r": "Page HTML complète, style compris, à afficher dans le visuel HTML Content",
+   "p": [],
+   "ex": "Doc Navigation = DocModel.VueNavigation ()",
+   "a": "",
+   "tags": [
+    "Visuel HTML Content",
+    "Un seul visuel"
+   ],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.FeuilleStyle",
+   "t": "dmpages",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "()",
+   "d": "Feuille de style CSS de la documentation, incluse automatiquement par DocModel.VueNavigation. Pour changer la couleur du bandeau, modifier #051B71.",
+   "r": "Texte CSS",
+   "p": [],
+   "ex": "\"<style>\" & DocModel.FeuilleStyle () & \"<\/style>\"",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Echap",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( texte : STRING )",
+   "d": "Échappe les caractères spéciaux HTML (&, <, >) d'un texte à afficher.",
+   "r": "Le texte prêt à être inséré dans du HTML",
+   "p": [
+    [
+     "texte",
+     "Texte brut, ex. 'Ventes'[Montant]"
+    ]
+   ],
+   "ex": "DocModel.Echap ( texte )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Attr",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( texte : STRING )",
+   "d": "Prépare un texte pour un attribut HTML (title) : échappe aussi les guillemets et remplace les retours à la ligne.",
+   "r": "Le texte utilisable entre guillemets dans un attribut",
+   "p": [
+    [
+     "texte",
+     "Texte brut, ex. une formule DAX"
+    ]
+   ],
+   "ex": "DocModel.Attr ( texte )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.FormatNombre",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( valeur : NUMERIC )",
+   "d": "Formate un nombre entier avec séparateur de milliers.",
+   "r": "Texte, ex. \"1 234\" (0 si vide)",
+   "p": [
+    [
+     "valeur",
+     "Nombre à afficher, vide accepté"
+    ]
+   ],
+   "ex": "DocModel.FormatNombre ( valeur )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.OuiNon",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( valeur : BOOLEAN )",
+   "d": "Traduit un booléen en Oui / Non.",
+   "r": "\"Oui\" ou \"Non\"",
+   "p": [
+    [
+     "valeur",
+     "Valeur à traduire"
+    ]
+   ],
+   "ex": "DocModel.OuiNon ( valeur )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Cadre",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( sousTitre : STRING, contenu : STRING )",
+   "d": "Structure de page : bandeau fixe (titre à gauche, date et infobulle à droite), cadre des onglets et zone qui défile.",
+   "r": "La page HTML complète",
+   "p": [
+    [
+     "sousTitre",
+     "Ligne sous le titre du bandeau, ex. \"Tables • Vue détaillée\""
+    ],
+    [
+     "contenu",
+     "HTML de la page (déjà échappé)"
+    ]
+   ],
+   "ex": "DocModel.Cadre ( sousTitre, contenu )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.EnteteSection",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( titre : STRING, sousTitre : STRING )",
+   "d": "En-tête de section : grand titre et phrase d'explication.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "titre",
+     "Titre, ex. \"Colonnes\""
+    ],
+    [
+     "sousTitre",
+     "Phrase sous le titre"
+    ]
+   ],
+   "ex": "DocModel.EnteteSection ( titre, sousTitre )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.CarteKpi",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( icone : STRING, titre : STRING, valeur : NUMERIC, libelle1 : STRING, valeur1 : NUMERIC, libelle2 : STRING, valeur2 : NUMERIC )",
+   "d": "Grande carte KPI de la page d'accueil : icône, total et deux détails.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "icone",
+     "Emoji ou caractère, ex. \"📦\""
+    ],
+    [
+     "titre",
+     "Libellé, ex. \"Tables\""
+    ],
+    [
+     "valeur",
+     "Nombre principal"
+    ],
+    [
+     "libelle1",
+     "Libellé du premier détail, ex. \"Calculées\""
+    ],
+    [
+     "valeur1",
+     "Valeur du premier détail"
+    ],
+    [
+     "libelle2",
+     "Libellé du second détail, ex. \"Masquées\""
+    ],
+    [
+     "valeur2",
+     "Valeur du second détail"
+    ]
+   ],
+   "ex": "DocModel.CarteKpi ( icone, titre, valeur, libelle1, valeur1, libelle2, valeur2 )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Compteur",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( titre : STRING, valeur : STRING, sousTitre : STRING )",
+   "d": "Petite carte de compteur (bandeau de 4 cartes en haut de chaque page).",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "titre",
+     "Libellé, ex. \"Documentées\""
+    ],
+    [
+     "valeur",
+     "Valeur déjà formatée, ex. \"12 / 40\""
+    ],
+    [
+     "sousTitre",
+     "Explication sous la valeur"
+    ]
+   ],
+   "ex": "DocModel.Compteur ( titre, valeur, sousTitre )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.BadgeMini",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( texte : STRING, variante : STRING, infobulle : STRING = \"\" )",
+   "d": "Petit badge arrondi pour la vue simple.",
+   "r": "Balise span HTML",
+   "p": [
+    [
+     "texte",
+     "Libellé du badge"
+    ],
+    [
+     "variante",
+     "Couleur : \"blue\", \"gray\", \"green\" ou \"amber\""
+    ],
+    [
+     "infobulle",
+     "Texte affiché au survol (vide par défaut) (facultatif)"
+    ]
+   ],
+   "ex": "DocModel.BadgeMini ( texte, variante, infobulle )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Puce",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( texte : STRING, variante : STRING = \"\", infobulle : STRING = \"\" )",
+   "d": "Puce (chip) pour les fiches de la vue détaillée.",
+   "r": "Balise span HTML",
+   "p": [
+    [
+     "texte",
+     "Libellé de la puce"
+    ],
+    [
+     "variante",
+     "\"\" (neutre), \"blue\", \"cyan\", \"green\" ou \"amber\" (facultatif)"
+    ],
+    [
+     "infobulle",
+     "Texte affiché au survol (facultatif)"
+    ]
+   ],
+   "ex": "DocModel.Puce ( texte, variante, infobulle )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.TexteDescription",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( texte : STRING )",
+   "d": "Description à afficher, ou « Non renseignée » en gris si elle est vide.",
+   "r": "HTML",
+   "p": [
+    [
+     "texte",
+     "Description brute de l'objet"
+    ]
+   ],
+   "ex": "DocModel.TexteDescription ( texte )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.LigneListe",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( colonne1 : STRING, colonne2 : STRING, colonne3 : STRING, colonne4 : STRING )",
+   "d": "Ligne de la vue simple (grille à 4 colonnes).",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "colonne1",
+     "HTML de la 1re colonne (nom)"
+    ],
+    [
+     "colonne2",
+     "HTML de la 2e colonne (badges)"
+    ],
+    [
+     "colonne3",
+     "HTML de la 3e colonne (description)"
+    ],
+    [
+     "colonne4",
+     "HTML de la 4e colonne (badges)"
+    ]
+   ],
+   "ex": "DocModel.LigneListe ( colonne1, colonne2, colonne3, colonne4 )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.ListeSimple",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( entete1 : STRING, entete2 : STRING, entete3 : STRING, entete4 : STRING, lignes : STRING )",
+   "d": "Tableau de la vue simple : en-têtes et lignes, ou message si aucune ligne.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "entete1",
+     "Titre de la 1re colonne"
+    ],
+    [
+     "entete2",
+     "Titre de la 2e colonne"
+    ],
+    [
+     "entete3",
+     "Titre de la 3e colonne"
+    ],
+    [
+     "entete4",
+     "Titre de la 4e colonne"
+    ],
+    [
+     "lignes",
+     "Lignes produites par DocModel.LigneListe"
+    ]
+   ],
+   "ex": "DocModel.ListeSimple ( entete1, entete2, entete3, entete4, lignes )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.CarteMeta",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( libelle : STRING, valeur : STRING, siVide : STRING = \"Aucun\" )",
+   "d": "Petite carte d'information dans la grille d'une fiche.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "libelle",
+     "Libellé, ex. \"Dossier d'affichage\""
+    ],
+    [
+     "valeur",
+     "Valeur brute"
+    ],
+    [
+     "siVide",
+     "Texte affiché si la valeur est vide (« Aucun » par défaut) (facultatif)"
+    ]
+   ],
+   "ex": "DocModel.CarteMeta ( libelle, valeur, siVide )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.BlocCode",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( titre : STRING, formule : STRING )",
+   "d": "Bloc de code DAX sur fond sombre, ou rien si la formule est vide.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "titre",
+     "Titre au-dessus du code"
+    ],
+    [
+     "formule",
+     "Expression DAX brute"
+    ]
+   ],
+   "ex": "DocModel.BlocCode ( titre, formule )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Fiche",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( nom : STRING, sousTitre : STRING, puceHtml : STRING, pucesHtml : STRING, avecDescription : BOOLEAN, descriptionObjet : STRING, metaHtml : STRING, codeHtml : STRING )",
+   "d": "Fiche complète de la vue détaillée.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "nom",
+     "Nom de l'objet"
+    ],
+    [
+     "sousTitre",
+     "Ligne sous le nom (nature, type…)"
+    ],
+    [
+     "puceHtml",
+     "Puce affichée en haut à droite"
+    ],
+    [
+     "pucesHtml",
+     "Puces affichées sous le nom"
+    ],
+    [
+     "avecDescription",
+     "FALSE () pour masquer le bloc description (relations)"
+    ],
+    [
+     "descriptionObjet",
+     "Description brute de l'objet"
+    ],
+    [
+     "metaHtml",
+     "Cartes produites par DocModel.CarteMeta (3 conseillées)"
+    ],
+    [
+     "codeHtml",
+     "Bloc produit par DocModel.BlocCode, ou \"\""
+    ]
+   ],
+   "ex": "DocModel.Fiche ( nom, sousTitre, puceHtml, pucesHtml, avecDescription, descriptionObjet, metaHtml, codeHtml )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.SiVide",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( contenu : STRING, siRempli : STRING )",
+   "d": "Renvoie un message « aucun élément » si le HTML est vide, sinon le HTML de remplacement.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "contenu",
+     "HTML à tester (lignes ou fiches)"
+    ],
+    [
+     "siRempli",
+     "HTML à afficher si le contenu n'est pas vide"
+    ]
+   ],
+   "ex": "DocModel.SiVide ( contenu, siRempli )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.Limite",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( total : NUMERIC, maximum : NUMERIC )",
+   "d": "Avertissement quand la liste est tronquée.",
+   "r": "Bloc HTML, ou \"\" si tout est affiché",
+   "p": [
+    [
+     "total",
+     "Nombre d'éléments filtrés"
+    ],
+    [
+     "maximum",
+     "Nombre maximum affiché"
+    ]
+   ],
+   "ex": "DocModel.Limite ( total, maximum )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.VarianteSorte",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( sorte : STRING )",
+   "d": "Couleur de badge associée à la nature d'une table.",
+   "r": "\"green\", \"amber\", \"blue\" ou \"gray\"",
+   "p": [
+    [
+     "sorte",
+     "Nature : \"Groupe de calcul\", \"Table calculée\", \"Table de dates\" ou \"Table\""
+    ]
+   ],
+   "ex": "DocModel.VarianteSorte ( sorte )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.PanneauScore",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( titre : STRING, texte : STRING, avertissements : NUMERIC, informations : NUMERIC )",
+   "d": "Panneau d'en-tête avec anneau de score coloré (rouge sous 50, orange jusqu'à 79, vert à partir de 80). Le score vient de DocModel.Score.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "titre",
+     "Titre du panneau"
+    ],
+    [
+     "texte",
+     "Phrase d'explication sous le titre"
+    ],
+    [
+     "avertissements",
+     "Nombre de points de gravité Avertissement"
+    ],
+    [
+     "informations",
+     "Nombre de points de gravité Info"
+    ]
+   ],
+   "ex": "DocModel.PanneauScore ( titre, texte, avertissements, informations )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.BadgePoints",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( nomComplet : STRING )",
+   "d": "Badge « points à corriger » d'un objet, pour la vue simple (vide si l'objet respecte toutes les règles).",
+   "r": "Badge HTML précédé d'un espace, ou \"\"",
+   "p": [
+    [
+     "nomComplet",
+     "NomComplet de l'objet dans _DocModel"
+    ]
+   ],
+   "ex": "DocModel.BadgePoints ( nomComplet )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.PucePoints",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( nomComplet : STRING )",
+   "d": "Puce « points à corriger » d'un objet, pour la vue détaillée (vide si l'objet respecte toutes les règles).",
+   "r": "Puce HTML, ou \"\"",
+   "p": [
+    [
+     "nomComplet",
+     "NomComplet de l'objet dans _DocModel"
+    ]
+   ],
+   "ex": "DocModel.PucePoints ( nomComplet )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  },
+  {
+   "n": "DocModel.CarteRegle",
+   "t": "dmui",
+   "b": "DocModel",
+   "f": "documentation/DocModel.tmdl",
+   "s": "( regle : STRING, categorie : STRING, gravite : STRING, conseil : STRING, nombre : NUMERIC, lignes : STRING )",
+   "d": "Fiche d'une règle : nom, catégorie, gravité, conseil et liste repliable des objets concernés.",
+   "r": "Bloc HTML",
+   "p": [
+    [
+     "regle",
+     "Nom de la règle"
+    ],
+    [
+     "categorie",
+     "Mesures, Colonnes, Tables ou Relations"
+    ],
+    [
+     "gravite",
+     "Avertissement ou Info"
+    ],
+    [
+     "conseil",
+     "Conseil de correction"
+    ],
+    [
+     "nombre",
+     "Nombre d'objets concernés"
+    ],
+    [
+     "lignes",
+     "Lignes HTML des objets (dm-list-row bp2)"
+    ]
+   ],
+   "ex": "DocModel.CarteRegle ( regle, categorie, gravite, conseil, nombre, lignes )",
+   "a": "",
+   "tags": [],
+   "variantes": 0
+  }
+ ],
+ "fichiers": [
+  {
+   "chemin": "bibliotheque/Bibliotheque.dax",
+   "format": "DAX",
+   "briques": [
+    "Lib"
+   ],
+   "nbFonctions": 22,
+   "tables": [],
+   "mesures": []
+  },
+  {
+   "chemin": "cartes-kpi/Carrousel.tmdl",
+   "format": "TMDL",
+   "briques": [
+    "Carrousel"
+   ],
+   "nbFonctions": 5,
+   "tables": [],
+   "mesures": []
+  },
+  {
+   "chemin": "documentation/DocModel.tmdl",
+   "format": "TMDL",
+   "briques": [
+    "DocModel"
+   ],
+   "nbFonctions": 35,
+   "tables": [
+    {
+     "nom": "_DocModel",
+     "doc": "Description complète du modèle (tables, colonnes, mesures, relations), recalculée à chaque actualisation. Les points de bonnes pratiques y sont aussi, avec le type « Point »."
+    }
+   ],
+   "mesures": [
+    {
+     "nom": "Doc Navigation",
+     "table": "_DocModel",
+     "formule": "DocModel.VueNavigation ()",
+     "doc": "Documentation complète, style compris : toutes les pages avec des onglets cliquables, à afficher seule dans le visuel HTML Content"
+    }
+   ]
+  },
+  {
+   "chemin": "svg/Svg.dax",
+   "format": "DAX",
+   "briques": [
+    "Svg"
+   ],
+   "nbFonctions": 10,
+   "tables": [],
+   "mesures": []
+  }
+ ],
+ "total": 72
+}
+</script>
+<!-- DONNEES:FIN -->
+
+<script>
+const D = JSON.parse(document.getElementById("donnees").textContent);
+const DEPOT = "https://github.com/erwanbarret/PBI-Doc/blob/main/";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+let filtre = "Tous";
+
+function initStats() {
+  const nbTables = D.fichiers.reduce((a, f) => a + f.tables.length, 0);
+  const nbMesures = D.fichiers.reduce((a, f) => a + f.mesures.length, 0);
+  $("#stats").innerHTML = `<span><b>${D.total}</b> fonctions</span><span><b>${Object.keys(D.briques).length}</b> briques</span><span><b>${D.fichiers.length}</b> scripts</span>`
+    + (nbTables ? `<span><b>${nbTables}</b> tables</span>` : "") + (nbMesures ? `<span><b>${nbMesures}</b> mesures</span>` : "");
+}
+
+function initFichiers() {
+  $("#files").innerHTML = D.fichiers.map((f) => {
+    const vue = f.format === "TMDL" ? "vue TMDL" : "vue de requête DAX";
+    const br = f.briques.map((k) => D.briques[k] ? D.briques[k].nom : k).join(", ");
+    const tables = f.tables.map((t) => `<li><code>${esc(t.nom)}</code>${t.doc ? " : " + esc(t.doc) : ""}</li>`).join("");
+    const mesures = f.mesures.map((m) => `<li><code>${esc(m.nom)}</code>${m.table ? " (table " + esc(m.table) + ")" : ""}${m.doc ? " : " + esc(m.doc) : ""}</li>`).join("");
+    return `<div class="file">
+      <div class="file-head"><a href="${DEPOT + encodeURI(f.chemin)}" target="_blank" rel="noopener">${esc(f.chemin)}</a><span class="tag">${f.format}</span></div>
+      <div class="file-meta">${f.nbFonctions} fonction${f.nbFonctions > 1 ? "s" : ""}${br ? " · " + esc(br) : ""} · à coller dans la ${vue}</div>
+      ${tables ? `<div class="label">Tables créées</div><ul>${tables}</ul>` : ""}
+      ${mesures ? `<div class="label">Mesures créées</div><ul>${mesures}</ul>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function initChips() {
+  const items = [["Tous", "Toutes", "var(--accent)"], ...Object.entries(D.briques).map(([k, b]) => [k, b.nom, b.c])];
+  $("#chips").innerHTML = items.map(([k, label, c]) => `<button class="chip" type="button" data-k="${esc(k)}" style="--c:${c}" aria-pressed="${k === filtre}">${k === "Tous" ? "" : '<span class="dot"></span>'}${esc(label)}</button>`).join("");
+  $("#chips").addEventListener("click", (e) => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    filtre = b.dataset.k;
+    document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x.dataset.k === filtre));
+    render();
+  });
+}
+
+function nameHtml(n) { const i = n.lastIndexOf("."); return `<span class="ns">${esc(n.slice(0, i + 1))}</span>${esc(n.slice(i + 1))}`; }
+
+function fnHtml(f, c) {
+  const params = f.p.length ? `<div><div class="label">Paramètres</div><div class="params">${f.p.map(([k, v]) => `<code>${esc(k)}</code><span>${esc(v || "—")}</span>`).join("")}</div></div>` : "";
+  const pal = f.palette ? `<div><div class="label">Palette</div><div class="swatches">${f.palette.map(([k, h]) => `<div class="sw"><span style="background:${esc(h)}"></span><code>${esc(k)} ${esc(h)}</code></div>`).join("")}</div></div>` : "";
+  const ap = f.a ? `<div><div class="label">Aperçu</div><div class="preview">${f.a}</div></div>` : "";
+  const tags = [...(f.r ? [`Renvoie : ${f.r}`] : []), ...f.tags, `Fichier : ${f.f}`];
+  return `<details class="fn" style="--c:${c}">
+    <summary><span class="name">${nameHtml(f.n)}</span><span class="desc">${esc(f.d)}</span><svg class="chev" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="body">
+      <div><div class="label">Signature</div><div class="code">${esc(f.n + " " + f.s)}</div></div>
+      ${params}${pal}
+      <div><div class="label">Exemple</div><div class="code"><span class="txt">${esc(f.ex)}</span><button class="copy" type="button">Copier</button></div></div>
+      ${ap}
+      <div class="tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    </div>
+  </details>`;
+}
+
+function render() {
+  const q = norm($("#q").value.trim());
+  let total = 0;
+  const html = D.themes.filter((t) => filtre === "Tous" || t.brique === filtre).map((t) => {
+    const b = D.briques[t.brique];
+    const fs = D.fonctions.filter((f) => f.t === t.id && (!q || norm(f.n + " " + f.d + " " + f.ex + " " + f.p.map((p) => p.join(" ")).join(" ")).includes(q)));
+    total += fs.length;
+    if (!fs.length) return "";
+    return `<section class="theme" style="--c:${b.c}">
+      <div class="theme-head"><span class="brique">${esc(b.nom)}</span><h2>${esc(t.titre)}</h2><span class="count">${fs.length}</span><p>${esc(t.intro)}${b.prerequis ? " Prérequis : " + esc(b.prerequis) + "." : ""}</p></div>
+      <div class="list">${fs.map((f) => fnHtml(f, b.c)).join("")}</div>
+    </section>`;
+  }).join("");
+  $("#out").innerHTML = html;
+  $("#empty").hidden = total > 0;
+  if (q && total <= 3) document.querySelectorAll(".fn").forEach((d) => d.open = true);
+}
+
+document.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".copy"); if (!btn) return;
+  e.preventDefault();
+  const txt = btn.parentElement.querySelector(".txt");
+  try { await navigator.clipboard.writeText(txt.textContent); btn.textContent = "Copié"; }
+  catch { const r = document.createRange(); r.selectNodeContents(txt); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Sélectionné"; }
+  setTimeout(() => btn.textContent = "Copier", 1500);
+});
+$("#q").addEventListener("input", render);
+
+initStats(); initFichiers(); initChips(); render();
+</script>
