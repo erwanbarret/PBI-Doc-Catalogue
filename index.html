@@ -2607,15 +2607,11 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.88rem; borde
    "tables": [
     {
      "nom": "Doc_Espaces",
-     "doc": "Espaces de travail accessibles (filtrés par FiltreEspaces). SurCapacite : lecture XMLA possible."
+     "doc": "Espaces de travail documentés (liste FiltreEspaces)."
     },
     {
      "nom": "Doc_Datasets",
-     "doc": "Modèles sémantiques de chaque espace. CleDataset = EspaceId|DatasetId, clé de toutes les relations."
-    },
-    {
-     "nom": "Doc_Rapports",
-     "doc": "Rapports de chaque espace et le dataset qu'ils utilisent."
+     "doc": "Modèles sémantiques de chaque espace. CleDataset = Espace|Dataset, clé de toutes les relations."
     },
     {
      "nom": "Doc_Tables",
@@ -2635,7 +2631,7 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.88rem; borde
     },
     {
      "nom": "Doc_Erreurs",
-     "doc": "Datasets qui n'ont pas pu être lus, avec la raison."
+     "doc": "Espaces et modèles qui n'ont pas pu être lus, avec la raison."
     }
    ],
    "mesures": []
