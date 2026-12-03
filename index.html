@@ -2600,6 +2600,47 @@ table.params { width: 100%; border-collapse: collapse; font-size: 0.88rem; borde
    "mesures": []
   },
   {
+   "chemin": "doc-multi/DocMulti.tmdl",
+   "format": "TMDL",
+   "briques": [],
+   "nbFonctions": 0,
+   "tables": [
+    {
+     "nom": "Doc_Espaces",
+     "doc": "Espaces de travail accessibles (filtrés par FiltreEspaces). SurCapacite : lecture XMLA possible."
+    },
+    {
+     "nom": "Doc_Datasets",
+     "doc": "Modèles sémantiques de chaque espace. CleDataset = EspaceId|DatasetId, clé de toutes les relations."
+    },
+    {
+     "nom": "Doc_Rapports",
+     "doc": "Rapports de chaque espace et le dataset qu'ils utilisent."
+    },
+    {
+     "nom": "Doc_Tables",
+     "doc": "Tables de tous les datasets (INFO.VIEW.TABLES)."
+    },
+    {
+     "nom": "Doc_Colonnes",
+     "doc": "Colonnes de tous les datasets (INFO.VIEW.COLUMNS)."
+    },
+    {
+     "nom": "Doc_Mesures",
+     "doc": "Mesures (avec leur formule DAX) de tous les datasets (INFO.VIEW.MEASURES)."
+    },
+    {
+     "nom": "Doc_Relations",
+     "doc": "Relations de tous les datasets (INFO.VIEW.RELATIONSHIPS)."
+    },
+    {
+     "nom": "Doc_Erreurs",
+     "doc": "Datasets qui n'ont pas pu être lus, avec la raison."
+    }
+   ],
+   "mesures": []
+  },
+  {
    "chemin": "documentation/DocModel.tmdl",
    "format": "TMDL",
    "briques": [
