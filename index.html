@@ -2802,6 +2802,17 @@ function renderAccueil() {
     <h2>Toute la boîte à outils DAX, fonction par fonction</h2>
     <p class="lead">Choisis une fonction dans l'index pour voir sa signature, ses paramètres, un exemple à copier et un aperçu du rendu. Raccourcis : <b>/</b> pour chercher, <b>←</b> et <b>→</b> pour passer d'une fonction à l'autre.</p>
     <div class="cards">${cards}</div>
+    <section class="sec"><h3>Outils HTML autonomes</h3>
+      <p class="lead">Ces outils s'ouvrent dans un navigateur. Les guides expliquent les formats pris en charge et les limites de chaque module.</p>
+      <div class="cards">
+        <a class="card" style="--c:var(--accent)" href="${DEPOT}visual-guide/README.md" target="_blank" rel="noopener"><b>PBI Visual Guide</b><span class="n">V1 · Documentation fonctionnelle des visuels</span><ul><li>Expliquer les graphiques et indicateurs.</li><li>Valider les fiches et exporter le guide utilisateur.</li></ul></a>
+        <a class="card" style="--c:var(--accent)" href="${DEPOT}controle-qualite/README.md" target="_blank" rel="noopener"><b>Contrôle qualité</b><span class="n">Analyse et bonnes pratiques</span></a>
+        <a class="card" style="--c:var(--accent)" href="${DEPOT}comparateur-versions/README.md" target="_blank" rel="noopener"><b>Comparateur de versions</b><span class="n">Modifications et notes de version</span></a>
+        <a class="card" style="--c:var(--accent)" href="${DEPOT}generateur-theme/README.md" target="_blank" rel="noopener"><b>Générateur de thème</b><span class="n">Mise en forme et contrastes</span></a>
+        <a class="card" style="--c:var(--accent)" href="${DEPOT}dictionnaire-mesures/README.md" target="_blank" rel="noopener"><b>Dictionnaire des mesures</b><span class="n">Définitions et explications DAX</span></a>
+        <a class="card" style="--c:var(--accent)" href="${DEPOT}fiche-passation/README.md" target="_blank" rel="noopener"><b>Fiche de passation</b><span class="n">Reprise et maintenance</span></a>
+      </div>
+    </section>
     <section class="sec"><h3>Modes des paramètres</h3>
       <div class="modes">
         <div class="encadre" style="--c:#F87171"><div class="lbl"><span class="mode mode-EXPR">EXPR</span> évaluation dans chaque contexte</div><p>Le paramètre est réévalué à chaque utilisation dans la fonction, dans le contexte de filtre du moment. Indispensable pour passer une mesure à CALCULATE ou une colonne de dates à une fonction d'intelligence temporelle.</p></div>
